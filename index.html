@@ -664,7 +664,10 @@ async function customerView(){
  const legacyMatch=location.hash.match(/(?:^#|&)customer=([^&]+)/);
  if(!shortMatch&&!legacyMatch)return false;
  const renderAlbum=p=>{
-  if(!p||!Array.isArray(p.p)||!p.p.length||!p.p.every(u=>typeof u==='string'&&/^https:\/\//i.test(u)))throw new Error('사진 공유 정보가 올바르지 않습니다.');
+  if(!p||!Array.isArray(p.p)||!p.p.length||!p.p.every(item=>{
+   const url=typeof item==='string'?item:item&&typeof item==='object'?item.url:'';
+   return typeof url==='string'&&/^https:\/\//i.test(url);
+  }))throw new Error('사진 공유 정보가 올바르지 않습니다.');
   document.title='쌈빡해유 작업 사진';
   document.body.innerHTML=`<style>*{box-sizing:border-box}body{background:#f3f6f0;color:#192820;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;margin:0}header{background:#173f35;color:#fff;padding:20px 16px}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;color:#d5e4dc;font-size:12px}.customer{max-width:760px;margin:22px auto;padding:0 15px 35px}.customer h2{margin:0 0 6px;font-size:22px}.customer .sub{color:#718078;font-size:13px;margin:0 0 18px}.album{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.album figure{margin:0}.album img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;background:#fff;border:1px solid #e2e9df;border-radius:13px;padding:4px}.foot{text-align:center;color:#718078;font-size:11px;margin:22px 0}</style><header><h1>쌈빡해유</h1><p>고객 전용 작업 사진 모음</p></header><main class="customer"><h2>${esc(p.n||'고객님')} 작업 내역</h2><p class="sub">${esc(p.d||'')} · ${esc(p.s||'')} · 사진 ${p.p.length}장</p>${(()=>{const items=p.p.map((v,i)=>typeof v==='string'?{url:v,stage:'general',i}:{url:v.url,stage:v.stage||'general',i}).filter(x=>/^https:\/\//i.test(x.url||''));const groups=[['before','작업 전'],['after','작업 후'],['general','일반 작업 사진']].filter(([k])=>items.some(x=>x.stage===k));return groups.map(([k,label])=>`<section style="margin:18px 0"><h3 style="font-size:16px;margin:0 0 10px">${label}</h3><div class="album">${items.filter(x=>x.stage===k).map(x=>`<figure><img src="${esc(x.url)}" alt="${label} 사진 ${x.i+1}" loading="eager" referrerpolicy="no-referrer" onerror="this.alt='사진을 불러오지 못했습니다';this.style.minHeight='120px'"></figure>`).join('')}</div></section>`).join('')})()}<p class="foot">쌈빡해유를 이용해 주셔서 감사합니다.</p></main>`;
  };
