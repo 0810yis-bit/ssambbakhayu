@@ -1,37 +1,663 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b46"><title>쌈빡해유 고객관리</title>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173f35">
+<title>쌈빡해유 | 클리닝 비즈니스 매니저</title>
 <style>
-:root{--navy:#102b46;--blue:#1769aa;--bg:#f3f6fa;--line:#dce4ed;--muted:#64748b;--green:#16835d;--red:#c33b42}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172536;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}header{background:var(--navy);color:#fff;padding:18px 16px 15px;position:sticky;top:0;z-index:5}header h1{margin:0;font-size:20px}header p{margin:5px 0 0;color:#c7d7e7;font-size:12px}.wrap{max-width:900px;margin:auto;padding:14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer}.btn.secondary{background:#e5edf5;color:#20384f}.btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.small{padding:8px 10px;font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{display:block;font-size:19px}.stat span{font-size:11px;color:var(--muted)}.filters{display:flex;gap:7px;overflow:auto;margin:10px 0 14px}.chip{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:8px 12px;background:#fff;color:#43566b;font-size:12px}.chip.active{background:var(--navy);color:#fff}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 7px #142d4410}.cardtop{display:flex;justify-content:space-between;gap:8px}.name{font-size:17px;font-weight:800}.meta{font-size:12px;color:var(--muted);margin-top:4px}.price{font-size:19px;font-weight:800;color:var(--navy);white-space:nowrap}.tag{display:inline-block;background:#edf3f8;color:#31506b;border-radius:20px;padding:5px 9px;font-size:11px;margin:8px 4px 0 0}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.empty{text-align:center;padding:45px 12px;color:var(--muted)}dialog{border:0;border-radius:16px;width:min(620px,calc(100% - 22px));padding:0;box-shadow:0 20px 70px #0004}dialog::backdrop{background:#091a2bcc}.modalhead{padding:16px;background:var(--navy);color:#fff;font-weight:800}.modalbody{padding:15px;max-height:72vh;overflow:auto}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:12px}.field label{display:block;font-size:12px;font-weight:700;color:#465a70;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:9px;font:inherit;font-size:14px;background:#fff}.field textarea{min-height:65px;resize:vertical}.modalfoot{padding:12px 15px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}.photos{display:flex;gap:8px;flex-wrap:wrap}.photo{width:88px;height:88px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.hint{font-size:11px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.customer{max-width:680px;margin:20px auto;padding:16px}.customer h2{color:var(--navy)}.customer img{width:100%;border-radius:12px;margin:7px 0}.search{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:10px}@media(max-width:520px){.grid2{grid-template-columns:1fr 1fr}.price{font-size:17px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:16px}}
-</style></head><body><header><h1>쌈빡해유 고객관리</h1><p>예약 · 작업 · 사진 · 금액 · 결제 관리</p></header><main class="wrap" id="app">
-<div class="toolbar"><button class="btn" id="addBtn">＋ 예약 등록</button><button class="btn secondary" id="backupBtn">데이터 백업</button><button class="btn secondary" id="restoreBtn">백업 복원</button><button class="btn secondary" id="settingsBtn">설정</button><input id="restoreFile" type="file" accept="application/json" class="hidden"></div>
-<div class="stats"><div class="stat"><b id="totalCount">0</b><span>전체 예약</span></div><div class="stat"><b id="workCount">0</b><span>작업 진행</span></div><div class="stat"><b id="paidTotal">0원</b><span>결제 완료 금액</span></div></div>
-<input class="search" id="search" placeholder="고객명 · 연락처 · 주소 검색"><div class="filters" id="filters"><button class="chip active" data-filter="전체">전체</button><button class="chip" data-filter="예약">예약</button><button class="chip" data-filter="작업중">작업중</button><button class="chip" data-filter="완료">완료</button><button class="chip" data-filter="결제완료">결제완료</button></div><section id="list"></section></main>
-<dialog id="editDialog"><div class="modalhead" id="dialogTitle">예약 등록</div><form id="bookingForm"><div class="modalbody"><input type="hidden" id="recordId"><div class="grid2"><div class="field"><label>고객명 *</label><input id="customerName" required></div><div class="field"><label>연락처</label><input id="phone" inputmode="tel"></div><div class="field"><label>예약 날짜</label><input id="date" type="date"></div><div class="field"><label>예약 시간</label><input id="time" type="time"></div></div><div class="field"><label>주소</label><input id="address"></div><div class="grid2"><div class="field"><label>작업 종류</label><input id="service" placeholder="벽걸이 에어컨 청소"></div><div class="field"><label>작업 금액 (원) *</label><input id="amount" type="number" min="0" step="1000" value="0" required></div></div><div class="grid2"><div class="field"><label>진행 상태</label><select id="status"><option>예약</option><option>작업중</option><option>완료</option></select></div><div class="field"><label>결제 상태</label><select id="payment"><option>미결제</option><option>결제완료</option></select></div></div><div class="field"><label>메모</label><textarea id="memo"></textarea></div><div class="field"><label>작업 사진 (여러 장 선택 가능)</label><input id="photoInput" type="file" accept="image/*" multiple><div id="photoPreview" class="photos" style="margin-top:8px"></div><p class="hint">사진은 이 기기의 브라우저 저장공간에 보관됩니다. 고객에게 사진을 보내려면 아래 고객 링크 만들기를 사용하세요.</p></div></div><div class="modalfoot"><button type="button" class="btn secondary" id="cancelEdit">취소</button><button class="btn" type="submit">저장</button></div></form></dialog>
-<dialog id="settingsDialog"><div class="modalhead">사진 업로드 설정</div><div class="modalbody"><p class="hint">고객 사진 링크를 인터넷에서 열 수 있게 하려면 Cloudinary 업로드 설정이 필요합니다. 아래 값은 기존 앱에서 확인된 기본값입니다. 업로드 프리셋이 유효하지 않으면 Cloudinary에서 unsigned preset을 확인해 입력하세요.</p><div class="field"><label>Cloudinary Cloud name</label><input id="cloudName" value="aaud0ax6"></div><div class="field"><label>Unsigned upload preset</label><input id="cloudPreset" value="ssambbakhayu_upload"></div><div class="field"><label>앱 공개 주소 (GitHub Pages)</label><input id="publicBase" placeholder="https://계정.github.io/저장소/"></div><p class="hint">설정은 이 기기에 저장됩니다. Cloudinary 설정 없이도 예약, 금액, 사진 보관, 백업은 사용할 수 있습니다.</p></div><div class="modalfoot"><button class="btn secondary" id="cancelSettings">닫기</button><button class="btn" id="saveSettings">설정 저장</button></div></dialog>
-<div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#172536;color:#fff;padding:11px 16px;border-radius:20px;font-size:13px;display:none;z-index:20;max-width:90%;text-align:center"></div>
+:root{--ink:#192820;--muted:#718078;--brand:#173f35;--brand2:#2e725d;--lime:#d8f36a;--bg:#f3f6f0;--paper:#fff;--line:#e2e9df;--soft:#edf3e9;--red:#bd5149;--amber:#a86e20;--shadow:0 8px 26px rgba(24,53,42,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;letter-spacing:-.025em}button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:var(--brand);color:#fff;padding:17px max(14px,calc((100% - 1220px)/2));position:sticky;top:0;z-index:20;box-shadow:0 5px 18px #102d2420}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand h1{margin:0;font-size:23px;font-weight:950;letter-spacing:-.07em}.brand p{margin:3px 0 0;color:#c6d8cf;font-size:11px}.headtools{display:flex;gap:8px;align-items:center}.datehint{font-size:11px;color:#d5e4dc;text-align:right}
+.shell{max-width:1220px;margin:auto;padding:17px 15px 50px;display:grid;grid-template-columns:195px minmax(0,1fr);gap:16px}.sidebar{position:sticky;top:83px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:17px;padding:9px;box-shadow:var(--shadow)}.nav{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;color:#596960;padding:11px 12px;border-radius:10px;font-size:12px;font-weight:850;margin:2px 0}.nav .ico{width:22px;text-align:center;font-size:16px}.nav.active{background:var(--brand);color:#fff}.nav:hover:not(.active){background:var(--soft)}.main{min-width:0}.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:2px 0 15px}.pagehead h2{font-size:22px;margin:0;font-weight:950;letter-spacing:-.06em}.pagehead p{font-size:11px;color:var(--muted);margin:4px 0 0}.toolbar{display:flex;gap:7px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--brand2);color:#fff;font-weight:850;font-size:12px}.btn:hover{filter:brightness(1.07)}.btn.secondary{background:#e8eee5;color:#29473b}.btn.lime{background:var(--lime);color:#20382c}.btn.red{background:#fff0ed;color:#ae4039}.btn.dark{background:var(--brand)}.btn.small{padding:7px 9px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;box-shadow:var(--shadow)}.stat span{font-size:10px;color:var(--muted);font-weight:800}.stat b{display:block;font-size:22px;color:var(--brand);font-weight:950;letter-spacing:-.06em;margin:4px 0}.stat small{font-size:10px;color:var(--muted)}
+.panel,.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow);min-width:0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}.panelhead h3{margin:0;font-size:14px;font-weight:900}.muted{color:var(--muted);font-size:11px}.split{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.quickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.quick{border:1px solid var(--line);background:#fbfcfa;border-radius:12px;padding:12px;text-align:left;font:inherit}.quick b{display:block;font-size:12px;margin:5px 0}.quick span{font-size:10px;color:var(--muted)}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;font-size:13px;background:#fff;outline:none;margin-bottom:9px}.filters{display:flex;gap:7px;overflow:auto;margin:9px 0 13px;padding-bottom:2px}.chip{white-space:nowrap;border:1px solid var(--line);border-radius:25px;padding:8px 12px;background:#fff;color:#53645a;font-size:11px;font-weight:850}.chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.cardtop{display:flex;justify-content:space-between;gap:10px}.name{font-size:16px;font-weight:950}.meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.55}.price{font-size:18px;font-weight:950;color:var(--brand);white-space:nowrap}.tag{display:inline-block;background:var(--soft);color:#426052;border-radius:25px;padding:5px 8px;font-size:10px;font-weight:850;margin:8px 4px 0 0}.tag.red{background:#fff0ed;color:#ae4039}.tag.amber{background:#fff5e5;color:#99621d}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid #eef1eb}.empty{text-align:center;padding:38px 12px;color:var(--muted);background:#fff;border:1px dashed #cbd6c9;border-radius:14px;font-size:12px;line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px 8px;border-bottom:1px solid #edf1eb;text-align:left;vertical-align:middle}th{font-size:10px;color:var(--muted);font-weight:850;background:#fafbf9}td .btn{margin:2px}.tablewrap{overflow:auto}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.calendar-head strong{font-size:17px}.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dow{text-align:center;font-size:10px;color:var(--muted);font-weight:900;padding:5px 0}.day{min-height:83px;background:#fbfcfa;border:1px solid var(--line);border-radius:9px;padding:6px;text-align:left;overflow:hidden}.day.other{opacity:.35}.day.today{border:2px solid var(--brand2);background:#f4faef}.day.selected{background:#eaf4df;border-color:var(--brand2)}.daynum{font-size:11px;font-weight:900}.event{display:block;font-size:9px;background:#e5f0e6;color:#315943;padding:3px 4px;border-radius:4px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.event.work{background:#fff0dd;color:#8d5a16}.event.done{background:#e9edf0;color:#52616a}
+dialog{border:0;border-radius:18px;width:min(680px,calc(100% - 18px));padding:0;box-shadow:0 24px 80px #0004}dialog::backdrop{background:#0c211bd1;backdrop-filter:blur(3px)}.modalhead{padding:16px 19px;background:var(--brand);color:#fff;font-weight:900}.modalbody{padding:17px 19px;max-height:72vh;overflow:auto}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{margin-bottom:11px}.field label{display:block;font-size:11px;font-weight:850;color:#52635a;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid #d8e0d5;border-radius:10px;font-size:13px;background:#fff;outline:none}.field textarea{min-height:65px;resize:vertical}.modalfoot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:7px;justify-content:flex-end;background:#fbfcf9}.photos{display:flex;gap:8px;flex-wrap:wrap}.photo{width:85px;height:85px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.hint{font-size:10px;color:var(--muted);line-height:1.6}.hidden{display:none!important}.photo-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo-pair img{width:100%;max-height:230px;object-fit:cover;border-radius:10px}.toast{position:fixed;bottom:17px;left:50%;transform:translateX(-50%);background:#172820;color:white;padding:11px 16px;border-radius:25px;font-size:12px;display:none;z-index:50;max-width:92%;box-shadow:0 8px 24px #0003}.notice{padding:10px 12px;border-radius:10px;background:#fff7e8;color:#875a1d;font-size:11px;line-height:1.6;margin-bottom:10px}.customer{max-width:720px;margin:20px auto;padding:16px}.customer h2{color:var(--brand)}.customer img{width:100%;border-radius:13px;margin:7px 0}.bar{height:8px;background:#edf1eb;border-radius:10px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--brand2);border-radius:10px}
+@media(max-width:800px){.shell{grid-template-columns:1fr;padding:12px}.sidebar{position:static;display:flex;overflow:auto;gap:3px;padding:6px}.nav{width:auto;min-width:max-content;padding:9px}.nav .ico{display:none}.split{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header{padding:14px}.brand h1{font-size:21px}.datehint{display:none}.shell{padding:10px}.pagehead{align-items:flex-start;flex-direction:column}.pagehead h2{font-size:20px}.stats{gap:7px}.stat{padding:11px}.stat b{font-size:19px}.quickgrid{grid-template-columns:repeat(2,1fr)}.day{min-height:65px;padding:4px}.event{font-size:8px;padding:2px}.grid2{grid-template-columns:1fr 1fr;gap:7px}.panel,.card{padding:12px}.actions .btn{flex:1}.price{font-size:16px}}
+
+/* 쌈빡해유 리프레시 디자인: 기능/레이아웃 구조는 유지하고 시각 스타일만 개선 */
+:root{
+ --ink:#17263b;--muted:#718096;--brand:#142b4a;--brand2:#087f8c;--lime:#c8f169;
+ --bg:#f3f6fb;--paper:#fff;--line:#e3eaf2;--soft:#eaf4f5;--red:#c84e55;--amber:#a86a19;
+ --shadow:0 8px 28px rgba(25,49,78,.07)
+}
+body{background:radial-gradient(ellipse at 85% 0%,#e6f4f3 0,transparent 34%),var(--bg);color:var(--ink)}
+header{background:linear-gradient(115deg,#102744 0%,#174767 58%,#087f8c 100%);box-shadow:0 8px 28px rgba(14,43,70,.18);padding-top:18px;padding-bottom:18px}
+.brand h1{font-size:25px;letter-spacing:-.075em}.brand p{color:#d1e6ed;letter-spacing:-.015em}
+.shell{max-width:1360px;grid-template-columns:210px minmax(0,1fr);gap:20px;padding-top:22px}
+.sidebar{top:94px;border:1px solid #e5ebf2;border-radius:20px;padding:10px;box-shadow:0 12px 32px rgba(25,49,78,.07)}
+.nav{border-radius:12px;padding:12px 13px;color:#596b80;transition:background .18s,color .18s,transform .18s}
+.nav .ico{font-size:17px}.nav.active{background:linear-gradient(120deg,#142b4a,#087f8c);box-shadow:0 5px 14px rgba(8,91,112,.2)}
+.nav:hover:not(.active){background:#edf5f7;color:#174c61;transform:translateX(2px)}
+.pagehead{margin:4px 0 19px}.pagehead h2{font-size:25px;color:#152b45}.pagehead p{font-size:12px}
+.btn{border-radius:11px;padding:10px 15px;background:linear-gradient(120deg,#087f8c,#0a98a0);box-shadow:0 3px 9px rgba(8,127,140,.14);transition:transform .16s,filter .16s,box-shadow .16s}
+.btn:hover{filter:brightness(1.05);transform:translateY(-1px);box-shadow:0 6px 14px rgba(8,127,140,.2)}
+.btn.secondary{background:#eaf0f6;color:#29435f;box-shadow:none}.btn.lime{background:linear-gradient(120deg,#d9f58a,#c8f169);color:#233c32;box-shadow:none}.btn.dark{background:#142b4a}.btn.red{background:#fff0f0;color:#b53e49;box-shadow:none}
+.stats{gap:12px;margin-bottom:15px}.stat{border:1px solid #e7edf4;border-radius:17px;padding:16px 17px;box-shadow:0 7px 22px rgba(25,49,78,.055);position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;right:-22px;top:-27px;width:82px;height:82px;border-radius:50%;background:linear-gradient(135deg,#e2f4f2,#f0f8e3);opacity:.9}
+.stat span,.stat b,.stat small{position:relative;z-index:1}.stat span{font-size:11px}.stat b{font-size:25px;color:#153c59;margin:7px 0 5px}
+.panel,.card{border:1px solid #e5ebf2;border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 8px 26px rgba(25,49,78,.055)}
+.panelhead{margin-bottom:14px}.panelhead h3{font-size:15px;color:#1b334d}
+.quick{border:1px solid #e5edf1;background:linear-gradient(145deg,#fff,#f8fbfc);border-radius:15px;padding:14px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.quick:hover{transform:translateY(-2px);border-color:#b9dadd;box-shadow:0 7px 18px rgba(25,75,90,.08)}
+.search{border:1px solid #dfe7ef;border-radius:12px;padding:13px 15px}.search:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#43a8ae;box-shadow:0 0 0 3px rgba(8,127,140,.11)}
+.chip{border-color:#e0e8ef;border-radius:30px;padding:8px 13px}.chip.active{background:#153b57;border-color:#153b57}
+.tag{background:#e8f4f3;color:#17616a}.tag.red{background:#fff0f0;color:#b53e49}.tag.amber{background:#fff5e7;color:#986019}
+table{font-size:12px}th,td{padding:12px 10px;border-bottom-color:#edf1f5}th{background:#f6f9fc;color:#64758a;font-size:10px}tbody tr:hover{background:#f8fbfd}
+.day{background:#fbfcfe;border-color:#e4eaf1;border-radius:11px}.day.today{border:2px solid #0b8790;background:#eff9f8}.day.selected{background:#e8f5f3;border-color:#0b8790}.event{background:#e4f3f1;color:#17616a;border-radius:6px}.event.work{background:#fff2df;color:#8d5a16}.event.done{background:#edf1f5;color:#526477}
+dialog{border-radius:21px;box-shadow:0 28px 90px rgba(8,26,45,.32)}dialog::backdrop{background:rgba(12,30,50,.62);backdrop-filter:blur(5px)}.modalhead{background:linear-gradient(115deg,#142b4a,#087f8c);padding:18px 20px}.modalbody{padding:20px}.field label{color:#43566d}.field input,.field select,.field textarea{border-color:#dce5ed;border-radius:11px}.modalfoot{background:#f7f9fc;border-top-color:#e7edf3}
+.empty{border-color:#cbd9e2;background:#fbfdff;border-radius:16px}.toast{background:#142b4a;box-shadow:0 10px 28px rgba(10,31,52,.25)}.notice{border-radius:12px}.bar{background:#e9eff4}.bar>i{background:linear-gradient(90deg,#087f8c,#42b8a8)}
+@media(max-width:800px){.shell{grid-template-columns:1fr;gap:12px}.sidebar{top:auto;border-radius:15px;box-shadow:0 5px 18px rgba(25,49,78,.06)}.nav.active{box-shadow:none}}
+@media(max-width:520px){header{padding:14px 15px}.brand h1{font-size:22px}.shell{padding:10px 10px 34px}.pagehead h2{font-size:22px}.stat{border-radius:15px;padding:13px}.stat b{font-size:21px}.panel,.card{border-radius:16px;padding:13px}.nav{padding:10px 12px;font-size:11px}.btn{padding:10px 12px}}
+
+
+/* 가독성 개선: 본문 글자 크기, 대비, 입력 영역, 여백 보강 */
+body{font-size:14px;line-height:1.55}
+.brand p,.datehint{font-size:12px}
+.nav{font-size:13px;min-height:43px}
+.pagehead p{font-size:13px;line-height:1.6}
+.pagehead h2{line-height:1.25}
+.btn{font-size:13px;min-height:38px}
+.btn.small{font-size:12px;min-height:34px}
+.stat span,.stat small{font-size:11px}
+.stat b{font-size:24px;line-height:1.25}
+.panelhead h3{font-size:16px}
+.muted,.meta{font-size:12px;line-height:1.65}
+.name{font-size:17px}
+.price{font-size:19px}
+.tag{font-size:11px;padding:5px 9px}
+.search,.field input,.field select,.field textarea{font-size:14px;min-height:44px}
+.field label{font-size:12px;margin-bottom:7px}
+.field textarea{line-height:1.6}
+th{font-size:11px}td{font-size:13px;line-height:1.55}
+th,td{padding:13px 11px}
+.hint,.notice{font-size:12px;line-height:1.7}
+.empty{font-size:13px;line-height:1.9}
+.quick b{font-size:13px}.quick span{font-size:11px}
+.daynum{font-size:12px}.event{font-size:10px;line-height:1.35}
+.modalhead{font-size:16px}.modalbody{line-height:1.6}
+@media(max-width:800px){.nav{font-size:12px}.sidebar{padding:7px}}
+@media(max-width:520px){body{font-size:14px}.brand p{font-size:11px}.pagehead h2{font-size:22px}.stat span,.stat small{font-size:11px}.stat b{font-size:22px}.nav{font-size:12px}.btn{font-size:12px}.btn.small{font-size:11px}.meta{font-size:12px}.tag{font-size:10px}.day{min-height:72px}.event{font-size:9px}}
+
+/* Sticky header and navigation */
+header{position:sticky;top:0;z-index:100}
+.sidebar{position:sticky;top:92px;z-index:90;align-self:start;max-height:calc(100vh - 104px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:800px){
+  header{z-index:100}
+  .sidebar{position:sticky;top:74px;z-index:90;max-height:none;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);}
+}
+
+/* Final UI polish — non-destructive CSS-only enhancement */
+:root{--focus-ring:#21a5ad;--radius-control:12px}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.main{min-width:0;padding-bottom:20px}
+header{isolation:isolate}
+.head{min-height:46px}
+.headtools{flex-wrap:wrap;justify-content:flex-end}
+.sidebar{scrollbar-width:thin;scrollbar-color:#c4d4dd transparent}
+.nav{line-height:1.3;flex-shrink:0}
+.nav.active{font-weight:900}
+.pagehead{min-width:0;flex-wrap:wrap}
+.pagehead h2{letter-spacing:-.045em}
+.toolbar{align-items:center}
+.panel,.card,.stat{transition:border-color .18s ease,box-shadow .18s ease}
+.panel:hover,.card:hover,.stat:hover{border-color:#d1e1e9}
+.stat b{overflow-wrap:anywhere}
+.quick{min-height:90px;transition:border-color .15s ease,background .15s ease}
+.quick:hover{border-color:#8bc7ca;background:#f2faf9}
+.btn,.chip,.quick,.nav{touch-action:manipulation}
+.btn:active,.quick:active{transform:translateY(0)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:#0a8995;box-shadow:0 0 0 3px rgba(8,127,140,.12)}
+.field input,.field select,.field textarea,.search{max-width:100%;color:var(--ink)}
+.field input::placeholder,.field textarea::placeholder,.search::placeholder{color:#8594a6}
+.tablewrap{border:1px solid #e6edf3;border-radius:13px;scrollbar-width:thin}
+.tablewrap table{min-width:580px}
+th{color:#44566c;letter-spacing:.01em;white-space:nowrap}
+tbody tr:hover{background:#f6fafb}
+td{overflow-wrap:anywhere}
+.actions{align-items:center}
+.tag{white-space:nowrap}
+.filters{scrollbar-width:thin;scrollbar-color:#b7cbd3 transparent}
+.chip{min-height:36px}
+.modalbody{overscroll-behavior:contain}
+dialog{max-height:calc(100dvh - 24px);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog .modalbody{min-height:0;flex:1;overflow:auto}
+dialog .modalfoot{flex-shrink:0;flex-wrap:wrap}
+.day{transition:border-color .15s ease,background .15s ease}
+.day:hover{border-color:#79bdc1}
+.notice{border:1px solid #f2e0c3}
+@media(max-width:800px){
+ .shell{gap:12px}
+ .sidebar{top:var(--mobile-header-height,78px);scrollbar-width:none}
+ .sidebar::-webkit-scrollbar{display:none}
+ .nav{min-height:42px}
+ .pagehead{gap:10px}
+ .toolbar{width:100%}
+ .toolbar .btn{min-height:42px}
+}
+@media(max-width:520px){
+ header{padding:12px 12px}
+ .head{gap:8px}
+ .brand h1{font-size:21px}
+ .headtools{gap:5px}
+ .headtools .btn{padding:8px 10px;min-height:38px;font-size:11px}
+ .sidebar{top:var(--mobile-header-height,74px)}
+ .shell{padding:10px 10px 40px}
+ .pagehead{margin:5px 0 14px}
+ .pagehead h2{font-size:22px}
+ .panelhead{flex-wrap:wrap}
+ .stat{padding:13px 12px}
+ .stat b{font-size:clamp(18px,5vw,23px)}
+ .quickgrid{gap:8px}
+ .quick{padding:11px;min-height:86px}
+ .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .field input,.field select,.field textarea,.search{font-size:16px}
+ .btn{min-height:42px}
+ .btn.small{min-height:36px}
+ .modalbody{padding:15px}
+ .modalfoot{padding:11px}
+ .modalfoot .btn{flex:1 1 auto}
+ .calgrid{gap:3px}
+ .day{min-height:69px;padding:4px 3px}
+ .event{font-size:9px}
+}
+@media(max-width:360px){.head{flex-wrap:wrap}.headtools{width:100%;justify-content:flex-start}.sidebar{top:var(--mobile-header-height,115px)}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{header,.sidebar,.toolbar,.actions,.modalfoot{display:none!important}.shell{display:block;max-width:none;padding:0}.main{width:100%}.panel,.card,.stat{box-shadow:none;break-inside:avoid}body{background:#fff}}
+
+
+/* Calendar and action-button alignment refinement */
+.calendar-head-balanced{display:grid;grid-template-columns:minmax(76px,1fr) auto minmax(150px,1fr);align-items:center;gap:10px}
+.calendar-head-balanced>strong{text-align:center;white-space:nowrap;font-size:clamp(16px,2vw,20px);letter-spacing:-.04em}
+.calendar-head-balanced .cal-prev{justify-self:start;min-width:82px}
+.calendar-head-balanced .cal-nextgroup{justify-self:end;display:flex;gap:7px}
+.booking-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+.booking-actions .btn{width:100%;min-width:0;min-height:48px;padding:8px 5px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+.customer-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}
+.customer-actions .btn{width:100%;min-width:0;min-height:48px;padding:9px 6px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.25}
+.customer-actions a.btn{text-decoration:none}
+@media(max-width:520px){
+ /* 달력: 이전은 왼쪽, 연월은 중앙, 오늘/다음은 오른쪽 끝 */
+ .calendar-head-balanced{grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
+ .calendar-head-balanced .cal-prev{justify-self:start;min-width:0;padding:10px 9px;white-space:nowrap}
+ .calendar-head-balanced>strong{justify-self:center;text-align:center;font-size:clamp(15px,4.2vw,18px)}
+ .calendar-head-balanced .cal-nextgroup{justify-self:end;display:flex;gap:5px;white-space:nowrap}
+ .calendar-head-balanced .cal-nextgroup .btn{padding:10px 9px;min-width:0;white-space:nowrap}
+ /* 예약 카드 하단 액션은 한 줄 유지, 좁은 화면에서는 가로로 밀어서 확인 */
+ .booking-actions{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:10px 1px 5px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ .booking-actions .btn{flex:0 0 auto;width:auto;min-width:max-content;min-height:42px;font-size:11px;padding:8px 10px;white-space:nowrap;overflow-wrap:normal}
+ .customer-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .customer-actions .btn{min-height:48px;font-size:11px;padding:7px 4px}
+}
+@media(max-width:360px){.calendar-head-balanced{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}.calendar-head-balanced .cal-prev,.calendar-head-balanced .cal-nextgroup .btn{padding:9px 7px;font-size:11px}.calendar-head-balanced>strong{font-size:14px}.booking-actions .btn{padding:8px 9px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand"><h1>쌈빡해유</h1><p>예약부터 작업 · 고객 · 매출까지 한 번에</p></div><div class="headtools"><div class="datehint" id="headerDate"></div><button class="btn" onclick="newQuote()">＋ 견적서</button><button class="btn lime" onclick="openBooking()">＋ 예약 등록</button></div></div></header>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<button class="nav active" data-page="dashboard"><span class="ico">▦</span>대시보드</button>
+<button class="nav" data-page="calendar"><span class="ico">▦</span>예약 달력</button>
+<button class="nav" data-page="bookings"><span class="ico">▤</span>예약 · 작업</button>
+<button class="nav" data-page="customers"><span class="ico">♙</span>고객 관리</button>
+<button class="nav" data-page="photos"><span class="ico">▧</span>사진 관리</button>
+<button class="nav" data-page="finance"><span class="ico">₩</span>매출 · 지출</button>
+<button class="nav" data-page="documents"><span class="ico">▣</span>견적서 · 영수증</button>
+<button class="nav" data-page="staff"><span class="ico">♧</span>직원 관리</button>
+<button class="nav" data-page="settings"><span class="ico">⚙</span>설정 · 백업</button>
+</aside>
+<main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<dialog id="bookingDialog"><div class="modalhead" id="bookingTitle">예약 등록</div><form id="bookingForm"><div class="modalbody">
+<input type="hidden" id="rId">
+<div class="grid2">
+<div class="field"><label>고객명 *</label><input id="rName" list="rCustomerSuggestions" autocomplete="off" required placeholder="고객명 입력 · 기존 고객 자동 추천"><datalist id="rCustomerSuggestions"></datalist><div class="hint">이름을 입력하면 기존 고객명이 추천됩니다.</div></div><div class="field"><label>연락처</label><input id="rPhone" inputmode="tel"></div>
+<div class="field"><label>예약 날짜</label><input id="rDate" type="date"></div><div class="field"><label>예약 시간</label><input id="rTime" type="time"></div>
+</div>
+<div class="field"><label>주소</label><input id="rAddress"></div>
+<div class="grid2"><div class="field"><label>작업 종류</label><input id="rService" placeholder="벽걸이 에어컨 청소"></div><div class="field"><label>수량 *</label><input id="rQty" type="number" min="1" step="1" value="1" required></div></div>
+<div class="field"><label>총 금액 (원) *</label><input id="rAmount" type="number" min="0" step="1000" value="0" required></div>
+<div class="grid2"><div class="field"><label>진행 상태</label><select id="rStatus"><option>예약</option><option>작업중</option><option>완료</option></select></div><div class="field"><label>결제 상태</label><select id="rPayment"><option>미결제</option><option>결제완료</option></select></div></div>
+<div class="grid2"><div class="field"><label>담당 직원</label><select id="rStaff"><option value="">미지정</option></select></div><div class="field"><label>다음 재방문 예정일</label><input id="rNextVisit" type="date"></div></div>
+<div class="field"><label>메모</label><textarea id="rMemo"></textarea></div>
+<div class="field"><label>작업 사진 (여러 장 선택)</label><input id="rPhotos" type="file" accept="image/*" multiple><div id="rPhotoPreview" class="photos" style="margin-top:8px"></div><p class="hint">사진은 이 기기의 브라우저에 저장됩니다. 저장 공간이 부족하면 사진을 줄여 주세요.</p></div>
+</div><div class="modalfoot"><button type="button" class="btn secondary" onclick="closeDialog('bookingDialog')">취소</button><button class="btn" type="submit">저장하기</button></div></form></dialog>
+
+<dialog id="expenseDialog"><div class="modalhead">지출 등록</div><form id="expenseForm"><div class="modalbody"><input type="hidden" id="eId"><div class="grid2"><div class="field"><label>지출 날짜 *</label><input id="eDate" type="date" required></div><div class="field"><label>항목 *</label><select id="eCategory"><option>세제·자재비</option><option>유류비·교통비</option><option>인건비</option><option>장비·수리비</option><option>광고비</option><option>식비</option><option>기타</option></select></div></div><div class="grid2"><div class="field"><label>금액 (원) *</label><input id="eAmount" type="number" min="0" required></div><div class="field"><label>결제 수단</label><select id="eMethod"><option>카드</option><option>현금</option><option>계좌이체</option></select></div></div><div class="field"><label>내용</label><input id="eMemo"></div></div><div class="modalfoot"><button type="button" class="btn secondary" onclick="closeDialog('expenseDialog')">취소</button><button class="btn">지출 저장</button></div></form></dialog>
+
+<dialog id="staffDialog"><div class="modalhead">직원 등록</div><form id="staffForm"><div class="modalbody"><div class="grid2"><div class="field"><label>직원명 *</label><input id="sName" required></div><div class="field"><label>연락처</label><input id="sPhone"></div></div><div class="field"><label>메모</label><input id="sMemo"></div></div><div class="modalfoot"><button type="button" class="btn secondary" onclick="closeDialog('staffDialog')">취소</button><button class="btn">직원 저장</button></div></form></dialog>
+
+<dialog id="quoteDialog"><div class="modalhead">새 견적서 작성</div><form id="quoteForm"><div class="modalbody">
+<input type="hidden" id="qId">
+<div class="notice">예약을 등록하지 않아도 견적서를 먼저 만들 수 있습니다. 고객에게 전달한 견적은 이 기기에 별도로 저장됩니다.</div>
+<div class="grid2"><div class="field"><label>고객명 *</label><input id="qName" required></div><div class="field"><label>연락처</label><input id="qPhone" inputmode="tel"></div></div>
+<div class="field"><label>작업 주소</label><input id="qAddress" placeholder="작업 예정 장소"></div>
+<div class="grid2"><div class="field"><label>서비스명 *</label><input id="qService" required placeholder="예: 시스템 에어컨 분해 세척"></div><div class="field"><label>예상 작업일</label><input id="qDate" type="date"></div></div>
+<div class="grid2"><div class="field"><label>수량</label><input id="qQty" type="number" min="1" value="1" required></div><div class="field"><label>단가 (원) *</label><input id="qUnit" type="number" min="0" step="1000" required></div></div>
+<div class="grid2"><div class="field"><label>추가 비용 (원)</label><input id="qExtra" type="number" min="0" step="1000" value="0"></div><div class="field"><label>할인 금액 (원)</label><input id="qDiscount" type="number" min="0" step="1000" value="0"></div></div>
+<div class="grid2"><div class="field"><label>견적 유효기간</label><select id="qValidity"><option value="7">발행일로부터 7일</option><option value="14">발행일로부터 14일</option><option value="30">발행일로부터 30일</option></select></div><div class="field"><label>부가세 안내</label><select id="qVat"><option value="included">부가세 포함</option><option value="excluded">부가세 별도</option><option value="none">부가세 해당 없음</option></select></div></div>
+<div class="field"><label>작업 범위 및 상세 안내</label><textarea id="qDetail" placeholder="작업 범위, 포함 서비스, 작업 소요 시간 등을 적어주세요."></textarea></div>
+<div class="field"><label>추가 안내 / 유의사항</label><textarea id="qMemo" placeholder="현장 상태에 따라 추가 작업이 필요한 경우 사전 안내 후 진행합니다."></textarea></div>
+</div><div class="modalfoot"><button type="button" class="btn secondary" onclick="closeDialog('quoteDialog')">취소</button><button class="btn" type="submit">견적서 저장 및 미리보기</button></div></form></dialog>
+<dialog id="docDialog"><div class="modalhead">견적서 · 영수증</div><div class="modalbody" id="docBody"></div><div class="modalfoot"><button class="btn secondary" onclick="closeDialog('docDialog')">닫기</button><button class="btn" onclick="printDocument()">인쇄 / PDF 저장</button></div></dialog>
+<input id="restoreFile" type="file" accept=".json,application/json,text/json,application/octet-stream" class="hidden">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id), DB='ssambbakhayu_v1', SET='ssambbakhayu_settings_v1';let records=[],filter='전체',pendingPhotos=[],toastTimer;
-const money=n=>(Number(n)||0).toLocaleString('ko-KR')+'원';const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function notify(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',2600)}
-function load(){try{records=JSON.parse(localStorage.getItem(DB)||'[]');if(!Array.isArray(records))records=[]}catch{records=[]}}
-function save(){try{localStorage.setItem(DB,JSON.stringify(records));return true}catch(e){notify('저장 공간이 부족합니다. 사진 수를 줄이거나 백업 후 정리해 주세요.');return false}}
-function settings(){try{return JSON.parse(localStorage.getItem(SET)||'{}')}catch{return {}}}
-function render(){const q=$('search').value.trim().toLowerCase();let rows=records.filter(r=>(filter==='전체'||r.status===filter||(filter==='결제완료'&&r.payment==='결제완료'))&&(!q||[r.name,r.phone,r.address,r.service].join(' ').toLowerCase().includes(q)));$('totalCount').textContent=records.length;$('workCount').textContent=records.filter(r=>r.status==='작업중').length;$('paidTotal').textContent=money(records.filter(r=>r.payment==='결제완료').reduce((a,r)=>a+(Number(r.amount)||0),0));$('list').innerHTML=rows.length?rows.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(r=>`<article class="card"><div class="cardtop"><div><div class="name">${esc(r.name)}</div><div class="meta">${esc(r.date||'날짜 미정')} ${esc(r.time||'')} · ${esc(r.phone||'연락처 없음')}</div><div class="meta">${esc(r.address||'주소 미입력')}</div></div><div class="price">${money(r.amount)}</div></div><div><span class="tag">${esc(r.status)}</span><span class="tag">${esc(r.payment)}</span><span class="tag">${esc(r.service||'서비스 미입력')}</span>${r.photos?.length?`<span class="tag">사진 ${r.photos.length}장</span>`:''}</div><div class="actions"><button class="btn small" data-act="edit" data-id="${r.id}">수정 / 금액 변경</button><button class="btn small green" data-act="next" data-id="${r.id}">${r.status==='예약'?'작업 시작':r.status==='작업중'?'작업 완료':'상태 변경'}</button><button class="btn small secondary" data-act="share" data-id="${r.id}">고객 사진 링크</button><button class="btn small secondary" data-act="pay" data-id="${r.id}">${r.payment==='결제완료'?'미결제로 변경':'결제 완료'}</button><button class="btn small red" data-act="del" data-id="${r.id}">삭제</button></div></article>`).join(''):'<div class="empty">등록된 예약이 없습니다.<br>＋ 예약 등록을 눌러 시작하세요.</div>'}
-function showPhotos(){ $('photoPreview').innerHTML=pendingPhotos.map((p,i)=>`<div style="position:relative"><img class="photo" src="${p.data}"><button type="button" data-remove-photo="${i}" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#a22;color:#fff">×</button></div>`).join('')}
-function openEdit(r){$('bookingForm').reset();pendingPhotos=r?(r.photos||[]).slice():[];$('recordId').value=r?.id||'';$('dialogTitle').textContent=r?'예약 수정 / 금액 변경':'예약 등록';$('customerName').value=r?.name||'';$('phone').value=r?.phone||'';$('date').value=r?.date||new Date().toISOString().slice(0,10);$('time').value=r?.time||'';$('address').value=r?.address||'';$('service').value=r?.service||'';$('amount').value=String(r?.amount??0);$('status').value=r?.status||'예약';$('payment').value=r?.payment||'미결제';$('memo').value=r?.memo||'';showPhotos();$('editDialog').showModal()}
-function compress(file){return new Promise((resolve,reject)=>{const rd=new FileReader();rd.onerror=reject;rd.onload=()=>{const im=new Image();im.onerror=reject;im.onload=()=>{const scale=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve({name:file.name,type:'image/jpeg',data:c.toDataURL('image/jpeg',.72)})};im.src=rd.result};rd.readAsDataURL(file)})}
-$('addBtn').onclick=()=>openEdit(null);$('cancelEdit').onclick=()=>$('editDialog').close();$('search').oninput=render;$('filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()};
-$('photoInput').onchange=async e=>{for(const f of [...e.target.files]){try{pendingPhotos.push(await compress(f))}catch{notify('사진을 읽지 못했습니다.')}}showPhotos();e.target.value=''};
-$('photoPreview').onclick=e=>{const b=e.target.closest('[data-remove-photo]');if(b){pendingPhotos.splice(Number(b.dataset.removePhoto),1);showPhotos()}};
-$('bookingForm').onsubmit=e=>{e.preventDefault();const id=$('recordId').value||('sb'+Date.now()+Math.random().toString(36).slice(2,7));const old=records.find(x=>x.id===id);const amountInput=$('amount').value;const amount=Number(amountInput);if(!Number.isFinite(amount)||amount<0){notify('금액을 올바르게 입력해 주세요.');return}const r={id,name:$('customerName').value.trim(),phone:$('phone').value.trim(),date:$('date').value,time:$('time').value,address:$('address').value.trim(),service:$('service').value.trim(),amount,status:$('status').value,payment:$('payment').value,memo:$('memo').value,photos:pendingPhotos,created:old?.created||Date.now(),updated:Date.now()};if(!r.name){notify('고객명을 입력해 주세요.');return}const idx=records.findIndex(x=>x.id===id);if(idx>=0)records[idx]=r;else records.push(r);if(save()){$('editDialog').close();render();notify('저장했습니다. 금액 변경 내용도 반영됐습니다.')}};
-$('list').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const r=records.find(x=>x.id===b.dataset.id);if(!r)return;switch(b.dataset.act){case'edit':openEdit(r);break;case'next':r.status=r.status==='예약'?'작업중':r.status==='작업중'?'완료':'예약';save();render();break;case'pay':r.payment=r.payment==='결제완료'?'미결제':'결제완료';save();render();break;case'del':if(confirm(`${r.name} 예약을 삭제할까요?`)){records=records.filter(x=>x.id!==r.id);save();render()}break;case'share':await makeShare(r)}};
-async function uploadPhoto(data,cloud,preset){const blob=await(await fetch(data)).blob();const fd=new FormData();fd.append('file',blob,'photo.jpg');fd.append('upload_preset',preset);const res=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`,{method:'POST',body:fd});const j=await res.json();if(!res.ok||!j.secure_url)throw new Error(j.error?.message||'사진 업로드 실패');return j.secure_url}
+const $=id=>document.getElementById(id), DB='cleannova_fresh_v1',SET='cleannova_fresh_settings_v1',EX='ssambbakhayu_expenses_v1',ST='ssambbakhayu_staff_v1';
+let records=[],customers=[],expenses=[],staff=[],quotes=[],settings={},deletedRecords=[],deletedExpenses=[],deletedStaff=[],deletedQuotes=[],page='dashboard',filter='전체',calDate=new Date(),selectedDay='',pendingPhotos=[],docHtml='',serviceRevenueMode='month',serviceRevenueYear=String(new Date().getFullYear()),serviceRevenueMonth=new Date().toISOString().slice(0,7),dashboardMonth=new Date().toISOString().slice(0,7);
+const SUPABASE_URL='https://tukzlccjowugmomlggiy.supabase.co', SUPABASE_KEY='sb_publishable_-DF9I2SzuD-_b-DjRcXKsQ_S3DlQc1-';
+const supabaseClient=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let cloudUser=null,cloudPushTimer=null,cloudPollTimer=null,cloudBusy=false,cloudLastUpdated=null,cloudRealtimeChannel=null,cloudPullQueued=false;
+const photoUrlCache=new Map();
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},money=n=>(Number(n)||0).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=()=>('cn'+Date.now()+Math.random().toString(36).slice(2,7));
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2600)}
+function read(key,fallback){try{const x=JSON.parse(localStorage.getItem(key)||'null');return x??fallback}catch{return fallback}}
+const IDB_NAME='ssambbakhayu_db_v2',IDB_STORE='appdata';
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('이 브라우저는 IndexedDB를 지원하지 않습니다.'));return}const req=indexedDB.open(IDB_NAME,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(IDB_STORE))db.createObjectStore(IDB_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('저장소를 열지 못했습니다.'))})}
+async function persist(){
+ const payload={records,customers,expenses,staff,quotes,settings,deletedRecords,deletedExpenses,deletedStaff,deletedQuotes,savedAt:Date.now()};let db;
+ try{db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(payload,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('저장 실패'));tx.onabort=()=>reject(tx.error||new Error('저장 중단'))});if(cloudUser)scheduleCloudPush();return true}
+ catch(e){console.error(e);toast('저장 실패: 브라우저 저장공간 또는 사이트 권한을 확인해 주세요.');return false}
+ finally{if(db)db.close()}
+}
+async function load(){let payload=null;try{const db=await openDB();payload=await new Promise((resolve,reject)=>{const tx=db.transaction(IDB_STORE,'readonly'),req=tx.objectStore(IDB_STORE).get('main');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});db.close()}catch(e){console.warn('IndexedDB unavailable',e)}if(payload){records=Array.isArray(payload.records)?payload.records:[];customers=Array.isArray(payload.customers)?payload.customers:[];expenses=Array.isArray(payload.expenses)?payload.expenses:[];staff=Array.isArray(payload.staff)?payload.staff:[];quotes=Array.isArray(payload.quotes)?payload.quotes:[];settings=payload.settings||{};deletedRecords=Array.isArray(payload.deletedRecords)?payload.deletedRecords:[];deletedExpenses=Array.isArray(payload.deletedExpenses)?payload.deletedExpenses:[];deletedStaff=Array.isArray(payload.deletedStaff)?payload.deletedStaff:[];deletedQuotes=Array.isArray(payload.deletedQuotes)?payload.deletedQuotes:[]}else{records=read(DB,[]);customers=[];expenses=read(EX,[]);staff=read(ST,[]);quotes=[];settings=read(SET,{});if(!Array.isArray(records))records=[];if(records.length||expenses.length||staff.length){await persist()}}records=records.map(r=>({...r,id:r.id||id(),name:r.name||r.customerName||'',qty:Math.max(1,Number(r.qty??r.quantity)||1),amount:Number(r.amount??r.totalAmount)||0,status:r.status||'예약',payment:r.payment||'미결제',photos:Array.isArray(r.photos)?r.photos:[]}));customers=Array.isArray(customers)?customers:[]}
+function pageTitle(p){return {dashboard:['대시보드','오늘의 일정과 매출 현황을 한눈에 확인하세요.'],calendar:['예약 달력','날짜를 눌러 해당 일자의 예약을 확인하세요.'],bookings:['예약 · 작업 관리','예약부터 작업 완료와 결제까지 관리하세요.'],customers:['고객 관리','고객별 연락처와 과거 작업 이력을 확인하세요.'],photos:['작업 사진 관리','고객별 작업 사진과 전후 사진을 확인하고 공유하세요.'],finance:['매출 · 지출 관리','매출, 비용, 미수금과 순이익을 확인하세요.'],documents:['견적서 · 영수증','예약 전 고객에게 보낼 전문 견적서를 만들고, 예약 후 영수증도 발행하세요.'],staff:['직원 관리','담당 직원을 등록하고 작업에 배정하세요.'],settings:['설정 · 백업','사진 공유, 데이터 백업과 복원을 관리하세요.']}[p]}
+function stats(){const paid=records.filter(r=>r.payment==='결제완료').reduce((a,r)=>a+r.amount,0),unpaid=records.filter(r=>r.payment!=='결제완료').reduce((a,r)=>a+r.amount,0),rev=records.filter(r=>r.status==='완료').reduce((a,r)=>a+r.amount,0),cost=expenses.reduce((a,e)=>a+(+e.amount||0),0);return {total:records.length,today:records.filter(r=>r.date===today()).length,work:records.filter(r=>r.status==='작업중').length,paid,unpaid,rev,cost,profit:paid-cost}}
+function statCards(items){return `<div class="stats">${items.map(x=>`<div class="stat"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]||''}</small></div>`).join('')}</div>`}
+function pageHead(){const t=pageTitle(page);return `<div class="pagehead"><div><h2>${t[0]}</h2><p>${t[1]}</p></div><div class="toolbar">${page==='bookings'||page==='calendar'?'<button class="btn" onclick="openBooking()">＋ 예약 등록</button>':''}${page==='finance'?'<button class="btn" onclick="openExpense()">＋ 지출 등록</button>':''}</div></div>`}
+function render(){document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('main').innerHTML=pageHead()+({dashboard:dashboardHTML,calendar:calendarHTML,bookings:bookingsHTML,customers:customersHTML,photos:photosHTML,finance:financeHTML,documents:documentsHTML,staff:staffHTML,settings:settingsHTML}[page])();bindPage();refreshCloudPhotoImages()}
+function dashboardHTML(){
+ const s=stats(),m=dashboardMonth||today().slice(0,7),monthRecords=records.filter(r=>(r.date||'').startsWith(m)),monthExpenses=expenses.filter(e=>(e.date||'').startsWith(m));
+ const paid=monthRecords.filter(r=>r.payment==='결제완료').reduce((a,r)=>a+(Number(r.amount)||0),0),cost=monthExpenses.reduce((a,e)=>a+(Number(e.amount)||0),0),unpaid=monthRecords.filter(r=>r.payment!=='결제완료').reduce((a,r)=>a+(Number(r.amount)||0),0),net=paid-cost;
+ const due=records.filter(r=>r.date===today()).sort((a,b)=>(a.time||'').localeCompare(b.time||'')),overdue=records.filter(r=>r.payment!=='결제완료'&&r.date&&r.date<today()),tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10),next=records.filter(r=>r.date===tomorrow);
+ const base=new Date(m+'-01T12:00:00'),trend=Array.from({length:6},(_,i)=>{const d=new Date(base.getFullYear(),base.getMonth()-(5-i),1),key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,income=records.filter(r=>(r.date||'').startsWith(key)&&r.payment==='결제완료').reduce((a,r)=>a+(Number(r.amount)||0),0),out=expenses.filter(e=>(e.date||'').startsWith(key)).reduce((a,e)=>a+(Number(e.amount)||0),0);return {key,label:`${d.getMonth()+1}월`,income,out,net:income-out}}),maxTrend=Math.max(1,...trend.flatMap(x=>[x.income,x.out]));
+ return `${statCards([['전체 예약',s.total+'건','누적 예약'],['오늘 예약',s.today+'건','오늘 방문 예정'],['선택 월 결제 매출',money(paid),m],['미수금',money(s.unpaid),'전체 미결제 예약']])}
+ <section class="panel"><div class="panelhead"><div><h3>월간 매출 · 지출 분석</h3><span class="muted">결제 완료된 예약 매출 기준</span></div><input aria-label="분석 월 선택" type="month" value="${esc(m)}" onchange="setDashboardMonth(this.value)" style="max-width:155px"></div>
+ ${statCards([['결제 매출',money(paid),monthRecords.filter(r=>r.payment==='결제완료').length+'건 결제완료'],['지출 합계',money(cost),monthExpenses.length+'건 등록'],['순이익(현금흐름)',money(net),'결제 매출 - 지출'],['미수금',money(unpaid),'선택 월 미결제']])}
+ <div class="split"><div><div class="muted" style="margin:5px 0 8px">매출 대비 지출</div><div class="muted">결제 매출 · ${money(paid)}</div><div class="bar" style="margin:6px 0 14px"><i style="width:${paid/Math.max(paid,cost,1)*100}%"></i></div><div class="muted">지출 · ${money(cost)}</div><div class="bar" style="margin:6px 0 14px"><i style="width:${cost/Math.max(paid,cost,1)*100}%;background:#c58b43"></i></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><b>선택 월 예약</b><b>${monthRecords.length}건</b></div></div>
+ <div><div class="muted" style="margin:5px 0 10px">최근 6개월 매출 · 지출 추이</div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;align-items:end;height:128px">${trend.map(t=>`<div style="display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:4px"><div style="display:flex;align-items:end;gap:3px;height:94px;width:100%;justify-content:center"><i title="매출 ${money(t.income)}" style="display:block;width:38%;height:${t.income/maxTrend*100}%;min-height:${t.income?3:0}px;background:var(--brand);border-radius:4px 4px 0 0"></i><i title="지출 ${money(t.out)}" style="display:block;width:38%;height:${t.out/maxTrend*100}%;min-height:${t.out?3:0}px;background:#c58b43;border-radius:4px 4px 0 0"></i></div><small class="muted">${t.label}</small></div>`).join('')}</div><div class="muted" style="font-size:10px;margin-top:6px">■ 매출　<span style="color:#c58b43">■</span> 지출</div></div></div>
+ </section>
+ <div class="split"><section class="panel"><div class="panelhead"><h3>오늘의 작업 일정</h3><span class="muted">${today()}</span></div>${due.length?due.map(r=>bookingCard(r,true)).join(''):'<div class="empty">오늘 예정된 작업이 없습니다.</div>'}</section>
+ <section class="panel"><div class="panelhead"><h3>빠른 메뉴</h3><span class="muted">자주 쓰는 기능</span></div><div class="quickgrid"><button class="quick" onclick="openBooking()">＋<b>예약 등록</b><span>새 고객·일정 추가</span></button><button class="quick" onclick="go('calendar')">▦<b>달력 보기</b><span>월간 예약 확인</span></button><button class="quick" onclick="go('finance')">₩<b>매출 확인</b><span>매출·지출 분석</span></button><button class="quick" onclick="go('customers')">♙<b>고객 찾기</b><span>고객 이력 확인</span></button><button class="quick" onclick="go('photos')">▧<b>사진 관리</b><span>작업 사진 모아보기</span></button><button class="quick" onclick="backup()">⇩<b>데이터 백업</b><span>안전하게 보관</span></button></div></section></div>
+ <div class="split"><section class="panel"><div class="panelhead"><h3>확인이 필요한 항목</h3><span class="muted">자동 집계</span></div>${noticeLine('미결제 고객',overdue.length+'건 · '+money(overdue.reduce((a,r)=>a+r.amount,0)),'go("bookings")')}${noticeLine('내일 예약',next.length+'건','go("calendar")')}${noticeLine('작업 진행 중',s.work+'건','go("bookings")')}${noticeLine('재방문 예정',records.filter(r=>r.nextVisit===today()).length+'건','go("customers")')}</section>
+ <section class="panel"><div class="panelhead"><h3>선택 월 요약</h3><span class="muted">${m}</span></div><div style="display:flex;justify-content:space-between;margin:12px 0"><span class="muted">예약 건수</span><b>${monthRecords.length}건</b></div><div style="display:flex;justify-content:space-between;margin:12px 0"><span class="muted">결제 완료</span><b>${money(paid)}</b></div><div style="display:flex;justify-content:space-between;margin:12px 0"><span class="muted">지출 합계</span><b>${money(cost)}</b></div><div style="display:flex;justify-content:space-between;margin:12px 0;color:var(--brand)"><b>월 순현금흐름</b><b>${money(net)}</b></div></section></div>`
+}
+function setDashboardMonth(value){if(!/^\d{4}-\d{2}$/.test(value||''))return;dashboardMonth=value;render()}
+
+function noticeLine(a,b,fn){return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #edf1eb"><span style="font-size:12px;font-weight:800">${a}</span><button class="btn secondary small" onclick='${fn}'>${b}　›</button></div>`}
+function monthSummary(){const m=today().slice(0,7),rs=records.filter(r=>(r.date||'').startsWith(m)),paid=rs.filter(r=>r.payment==='결제완료').reduce((a,r)=>a+r.amount,0),cost=expenses.filter(e=>(e.date||'').startsWith(m)).reduce((a,e)=>a+(+e.amount||0),0);return `<div style="display:flex;justify-content:space-between;margin:12px 0"><span class="muted">예약 건수</span><b>${rs.length}건</b></div><div style="display:flex;justify-content:space-between;margin:12px 0"><span class="muted">결제 완료</span><b>${money(paid)}</b></div><div style="display:flex;justify-content:space-between;margin:12px 0"><span class="muted">지출 합계</span><b>${money(cost)}</b></div><div style="display:flex;justify-content:space-between;margin:12px 0;color:var(--brand)"><b>월 순현금흐름</b><b>${money(paid-cost)}</b></div>`}
+function bookingCard(r,compact=false){return `<article class="card"><div class="cardtop"><div><div class="name">${esc(r.name)}</div><div class="meta">${esc(r.date||'날짜 미정')} ${esc(r.time||'')} · ${esc(r.phone||'연락처 없음')}</div><div class="meta">${esc(r.address||'주소 미입력')}</div></div><div class="price">${money(r.amount)}</div></div><div><span class="tag">${esc(r.status)}</span><span class="tag ${r.payment==='결제완료'?'':'red'}">${esc(r.payment)}</span><span class="tag">${esc(r.service||'서비스 미입력')}</span><span class="tag">수량 ${Math.max(1,Number(r.qty??r.quantity)||1)}</span>${r.photos?.length?`<span class="tag">사진 ${r.photos.length}장</span>`:''}${r.staff?`<span class="tag">담당 ${esc(r.staff)}</span>`:''}</div><div class="actions booking-actions"><button class="btn small" onclick="editBooking('${r.id}')">수정</button><button class="btn small lime" onclick="nextStatus('${r.id}')">${r.status==='예약'?'작업 시작':r.status==='작업중'?'작업 완료':'상태 변경'}</button><button class="btn small secondary" onclick="togglePay('${r.id}')">${r.payment==='결제완료'?'미결제로 변경':'결제 완료'}</button><button class="btn small secondary" onclick="openDoc('${r.id}','quote')">견적서</button><button class="btn small secondary" onclick="openDoc('${r.id}','receipt')">영수증</button><button class="btn small secondary" onclick="shareCustomer('${r.id}')">사진 링크</button>${r.status==='완료'?`<button class="btn small lime" onclick="sendCompletionReport('${r.id}')">작업완료 보고 문자</button>`:''}<button class="btn small red" onclick="deleteBooking('${r.id}')">삭제</button></div></article>`}
+function bookingsHTML(){const q=window.bookingQuery||'',list=records.filter(r=>(filter==='전체'||r.status===filter||(filter==='결제완료'&&r.payment==='결제완료'))&&(!q||[r.name,r.phone,r.address,r.service].join(' ').toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return `<input class="search" id="bookingSearch" placeholder="고객명 · 연락처 · 주소 · 서비스 검색" value="${esc(q)}"><div class="filters">${['전체','예약','작업중','완료','결제완료'].map(x=>`<button class="chip ${filter===x?'active':''}" data-filter="${x}">${x}</button>`).join('')}</div>${list.length?list.map(r=>bookingCard(r)).join(''):'<div class="empty">조건에 맞는 예약이 없습니다.<br>예약 등록 버튼으로 새 일정을 추가하세요.</div>'}`}
+function calendarHTML(){
+ const y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),days=[];
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);days.push(d)}
+ const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const selected=selectedDay||today(),dayRecords=records.filter(r=>r.date===selected).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ return `<section class="panel"><div class="calendar-head calendar-head-balanced"><button class="btn secondary cal-prev" onclick="shiftMonth(-1)">‹ 이전</button><strong>${y}년 ${m+1}월</strong><div class="toolbar cal-nextgroup"><button class="btn secondary" onclick="goCalendarToday()">오늘</button><button class="btn secondary" onclick="shiftMonth(1)">다음 ›</button></div></div><div class="calgrid">${['일','월','화','수','목','금','토'].map(x=>`<div class="dow">${x}</div>`).join('')}${days.map(d=>{const k=key(d),rs=records.filter(r=>r.date===k);return `<button type="button" class="day ${d.getMonth()!==m?'other':''} ${k===today()?'today':''} ${k===selected?'selected':''}" data-cal-day="${k}"><span class="daynum">${d.getDate()}</span>${rs.slice(0,2).map(r=>`<span class="event ${r.status==='작업중'?'work':r.status==='완료'?'done':''}">${esc((r.time?r.time+' ':'')+r.name)}</span>`).join('')}${rs.length>2?`<span class="muted">+${rs.length-2}건</span>`:''}</button>`}).join('')}</div></section><section class="panel"><div class="panelhead"><h3>${selected} 예약 목록</h3><button class="btn small" onclick="openBooking(null,'${selected}')">＋ 이 날짜 예약</button></div>${dayRecords.length?dayRecords.map(r=>bookingCard(r,true)).join(''):'<div class="empty">선택한 날짜에 예약이 없습니다.</div>'}</section>`;
+}
+function shiftMonth(n){calDate=new Date(calDate.getFullYear(),calDate.getMonth()+n,1);render()}
+function goCalendarToday(){calDate=new Date();calDate.setDate(1);selectedDay=today();render()}
+function customersHTML(){
+ const map=new Map(),hidden=new Set(Array.isArray(settings.hiddenCustomerKeys)?settings.hiddenCustomerKeys:[]);
+ customers.forEach(c=>{const key=(c.phone||c.name||c.id||'').trim();if(!key||hidden.has(key))return;map.set(key,{...c,items:[]})});
+ records.forEach(r=>{const key=(r.phone||r.name||'').trim();if(!key||hidden.has(key))return;if(!map.has(key))map.set(key,{id:'derived_'+key,name:r.name,phone:r.phone||'',address:r.address||'',customerType:r.customerType||'',items:[],derived:true});const c=map.get(key);c.items.push(r);if(!c.address&&r.address)c.address=r.address});
+ const q=window.customerQuery||'';const cs=[...map.values()].filter(c=>[c.name,c.phone,c.address,c.customerType].join(' ').toLowerCase().includes(q.toLowerCase()));
+ const all=[...map.values()],repeatCount=all.filter(c=>c.items.length>=2).length,paidAll=all.reduce((sum,c)=>sum+c.items.filter(r=>r.payment==='결제완료').reduce((a,r)=>a+(Number(r.amount)||0),0),0);
+ return `${statCards([['전체 고객',all.length+'명','예약 이력 포함'],['재방문 고객',repeatCount+'명','예약 2회 이상'],['고객 누적 결제액',money(paidAll),'결제 완료된 예약 기준']])}<input class="search" id="customerSearch" placeholder="고객명 · 연락처 · 주소 검색" value="${esc(q)}"><div class="panelhead"><h3>고객 목록 ${cs.length}명</h3><span class="muted">누적 결제액 · 재방문 · 최근 작업 이력</span></div>${cs.length?cs.map(c=>{const total=c.items.reduce((a,r)=>a+(Number(r.amount)||0),0),paid=c.items.filter(r=>r.payment==='결제완료').reduce((a,r)=>a+(Number(r.amount)||0),0),unpaid=total-paid,last=c.items.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0],completed=c.items.filter(r=>r.status==='완료').length,customerKey=c.phone||c.name||c.id;return `<section class="panel"><div class="cardtop"><div><div class="name">${esc(c.name)}</div><div class="meta">${esc(c.phone||'연락처 없음')}<br>${esc(c.address||'주소 미입력')}<br>${esc(c.customerType||'고객 구분 미입력')} ${c.defaultServiceType?'· '+esc(c.defaultServiceType):''}</div></div><div style="text-align:right"><b style="color:var(--brand)">${c.items.length}회</b><div class="muted">방문/예약</div>${c.items.length>=2?'<span class="tag">재방문</span>':''}</div></div><div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0"><div class="stat"><span>누적 결제액</span><b>${money(paid)}</b></div><div class="stat"><span>미수금</span><b>${money(unpaid)}</b></div><div class="stat"><span>완료 작업</span><b>${completed}건</b></div></div><div class="meta">최근 작업 ${esc(last?.date||'-')} · 총 작업 금액 ${money(total)}</div><div class="actions customer-actions">${c.phone?`<a class="btn small secondary" href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">전화 걸기</a>`:''}<button class="btn small" onclick="openBooking(null,null,'${esc(c.name)}','${esc(c.phone||'')}','${esc(c.address||'')}')">재예약</button>${c.items.length?`<button class="btn small secondary" onclick="showCustomerHistory('${encodeURIComponent(c.phone||c.name)}')">상세 이력</button>`:''}<button class="btn small red" onclick="deleteCustomer('${encodeURIComponent(customerKey)}','${esc(c.name)}')">고객 삭제</button></div><div id="history-${encodeURIComponent(c.phone||c.name)}" class="hidden"></div></section>`}).join(''):'<div class="empty">고객 데이터가 없습니다.</div>'}`}
+function deleteCustomer(encodedKey,customerName){
+ const key=decodeURIComponent(encodedKey||'');if(!key)return;
+ const linkedCount=records.filter(r=>(r.phone||r.name||'').trim()===key).length;
+ const message=`${customerName||key} 고객을 고객 명부에서 삭제할까요?\n\n연결된 예약 이력 ${linkedCount}건은 매출·사진·예약 기록 보존을 위해 삭제하지 않습니다.\n삭제 후 고객 관리 목록에서는 숨겨집니다.`;
+ if(!confirm(message))return;
+ const previousCustomers=customers.slice(),previousSettings={...settings};
+ customers=customers.filter(c=>(c.phone||c.name||c.id||'').trim()!==key);
+ settings={...settings,hiddenCustomerKeys:[...new Set([...(Array.isArray(settings.hiddenCustomerKeys)?settings.hiddenCustomerKeys:[]),key])]};
+ persist().then(ok=>{if(!ok){customers=previousCustomers;settings=previousSettings;return;}render();toast('고객 명부에서 삭제했습니다. 예약 이력은 보존했습니다.')});
+}
+
+function showCustomerHistory(k){const key=decodeURIComponent(k),items=records.filter(r=>(r.phone||r.name)===key).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));const el=$('history-'+k);if(!el)return;el.classList.toggle('hidden');el.innerHTML=items.length?items.map(r=>`<div class="meta" style="padding:9px 0;border-top:1px solid #edf1eb"><b>${esc(r.date||'날짜 미정')}</b> · ${esc(r.service||'서비스 미입력')} · ${money(r.amount)}<br>상태: ${esc(r.status||'-')} / 결제: ${esc(r.payment||'-')}${r.address?'<br>주소: '+esc(r.address):''}${r.memo?'<br>메모: '+esc(r.memo):''}</div>`).join(''):'<div class="meta">예약 이력이 없습니다.</div>'}
+function photosHTML(){const rs=records.filter(r=>r.photos?.length);return rs.length?rs.map(r=>`<section class="panel"><div class="panelhead"><div><b>${esc(r.name)}</b><div class="muted">${esc(r.date||'')} · ${esc(r.service||'')}</div></div><button class="btn small secondary" onclick="shareCustomer('${r.id}')">고객 공유 링크</button></div><div class="photos">${r.photos.map((p,i)=>`<img class="photo" ${photoMarkupAttrs(p)} alt="작업 사진 ${i+1}" onclick="if(this.src)window.open(this.src,'_blank')">`).join('')}</div></section>`).join(''):'<div class="empty">등록된 작업 사진이 없습니다.<br>예약 수정에서 사진을 추가할 수 있습니다.</div>'}
+function financeHTML(){const s=stats(),m=today().slice(0,7),monthly=records.filter(r=>(r.date||'').startsWith(m)),monthExpenses=expenses.filter(e=>(e.date||'').startsWith(m)),mp=monthly.filter(r=>r.payment==='결제완료').reduce((a,r)=>a+r.amount,0),me=monthExpenses.reduce((a,e)=>a+(+e.amount||0),0),max=Math.max(mp,me,1);return `${statCards([['누적 결제 매출',money(s.paid),'결제 완료된 예약'],['미수금',money(s.unpaid),'미결제 예약 금액'],['누적 지출',money(s.cost),'등록된 모든 지출'],['순현금흐름',money(s.profit),'결제 매출 - 지출']])}<div class="split"><section class="panel"><div class="panelhead"><h3>이번 달 수입 · 지출</h3><span class="muted">${m}</span></div><div class="muted">결제 매출</div><b>${money(mp)}</b><div class="bar" style="margin:7px 0 15px"><i style="width:${mp/max*100}%"></i></div><div class="muted">지출</div><b>${money(me)}</b><div class="bar" style="margin:7px 0 15px"><i style="width:${me/max*100}%;background:#c58b43"></i></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><b>이번 달 순현금흐름</b><b style="color:var(--brand)">${money(mp-me)}</b></div></section><section class="panel"><div class="panelhead"><h3>서비스별 매출 (결제완료)</h3></div>${serviceBreakdown()}</section></div><section class="panel"><div class="panelhead"><h3>지출 내역</h3><button class="btn small" onclick="openExpense()">＋ 지출 등록</button></div>${expenses.length?`<div class="tablewrap"><table><thead><tr><th>날짜</th><th>항목</th><th>내용</th><th>금액</th><th></th></tr></thead><tbody>${expenses.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.memo||'-')}</td><td>${money(e.amount)}</td><td><button class="btn small red" onclick="deleteExpense('${e.id}')">삭제</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">등록된 지출이 없습니다.</div>'}</section>`}
+function serviceBreakdown(){
+ const year=serviceRevenueYear,month=serviceRevenueMonth;
+ const filtered=records.filter(r=>r.payment==='결제완료'&&r.date&&(serviceRevenueMode==='year'?r.date.startsWith(year):r.date.startsWith(month)));
+ const totals={};filtered.forEach(r=>{const key=(r.service||'기타').trim()||'기타';totals[key]=(totals[key]||0)+(Number(r.amount)||0)});
+ const arr=Object.entries(totals).sort((a,b)=>b[1]-a[1]),grand=arr.reduce((a,x)=>a+x[1],0);
+ const years=[...new Set([...records.map(r=>(r.date||'').slice(0,4)),String(new Date().getFullYear())].filter(x=>/^\d{4}$/.test(x)))].sort().reverse();
+ return `<div class="toolbar" style="margin:8px 0 12px"><button class="chip ${serviceRevenueMode==='month'?'active':''}" onclick="setServiceRevenueMode('month')">월별</button><button class="chip ${serviceRevenueMode==='year'?'active':''}" onclick="setServiceRevenueMode('year')">연별</button>${serviceRevenueMode==='month'?`<input aria-label="매출 월 선택" type="month" value="${esc(month)}" onchange="setServiceRevenuePeriod('month',this.value)" style="max-width:160px">`:`<select aria-label="매출 연도 선택" onchange="setServiceRevenuePeriod('year',this.value)" style="max-width:120px">${years.map(y=>`<option value="${y}" ${y===year?'selected':''}>${y}년</option>`).join('')}</select>`}</div><div class="muted" style="margin-bottom:8px">${serviceRevenueMode==='month'?month:year+'년'} 결제완료 매출 · ${filtered.length}건</div><div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:2px solid var(--line)"><b>서비스 매출 합계</b><b>${money(grand)}</b></div>${arr.length?arr.map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf1eb"><span class="muted">${esc(k)}</span><b>${money(v)}</b></div>`).join(''):'<div class="empty">선택한 기간에 결제 완료된 매출이 없습니다.</div>'}`;
+}
+function setServiceRevenueMode(mode){serviceRevenueMode=mode==='year'?'year':'month';render()}
+function setServiceRevenuePeriod(mode,value){if(!value)return;if(mode==='month'&&/^\d{4}-\d{2}$/.test(value))serviceRevenueMonth=value;if(mode==='year'&&/^\d{4}$/.test(value))serviceRevenueYear=value;render()}
+function documentsHTML(){return `<section class="panel"><div class="panelhead"><div><h3>예약 전 견적서</h3><span class="muted">예약 확정 전에도 고객에게 먼저 전달할 수 있습니다.</span></div><button class="btn" onclick="newQuote()">＋ 새 견적서</button></div>${quotes.length?`<div class="tablewrap"><table><thead><tr><th>발행일</th><th>고객</th><th>서비스</th><th>견적 금액</th><th>관리</th></tr></thead><tbody>${quotes.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||'')).map(q=>`<tr><td>${esc(q.created||'-')}</td><td>${esc(q.name)}</td><td>${esc(q.service)}</td><td><b>${money(q.total)}</b></td><td><button class="btn small" onclick="showQuote('${q.id}')">보기 / PDF</button><button class="btn small secondary" onclick="sendQuote('${q.id}')">문자 보내기</button><button class="btn small red" onclick="deleteQuote('${q.id}')">삭제</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">아직 작성한 견적서가 없습니다.<br>‘새 견적서’를 눌러 예약 전 견적을 만들어 보세요.</div>'}</section><section class="panel"><div class="panelhead"><h3>예약 완료 고객 영수증</h3><span class="muted">기존 예약에서 발행</span></div><input class="search" id="docSearch" placeholder="고객명 또는 연락처 검색"><div id="docList">${documentRows('')}</div></section><p class="hint">견적서는 인쇄 또는 PDF 저장이 가능하며, 문자 보내기를 누르면 고객에게 보낼 안내 문구가 문자 앱에 채워집니다. 전송 버튼은 휴대전화에서 직접 눌러 주세요.</p>`}
+function documentRows(q){const rs=records.filter(r=>[r.name,r.phone].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return rs.length?`<div class="tablewrap"><table><thead><tr><th>날짜</th><th>고객</th><th>작업</th><th>금액</th><th>문서</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.date||'-')}</td><td>${esc(r.name)}</td><td>${esc(r.service||'-')}</td><td>${money(r.amount)}</td><td><button class="btn small secondary" onclick="openDoc('${r.id}','quote')">견적서</button><button class="btn small" onclick="openDoc('${r.id}','receipt')">영수증</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">예약 내역이 없습니다.</div>'}
+function staffHTML(){return `<section class="panel"><div class="panelhead"><h3>직원 목록 (${staff.length}명)</h3><button class="btn" onclick="openStaff()">＋ 직원 등록</button></div>${staff.length?`<div class="tablewrap"><table><thead><tr><th>이름</th><th>연락처</th><th>배정 작업</th><th>메모</th><th></th></tr></thead><tbody>${staff.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.phone||'-')}</td><td>${records.filter(r=>r.staff===s.name&&r.status!=='완료').length}건</td><td>${esc(s.memo||'-')}</td><td><button class="btn small red" onclick="deleteStaff('${s.id}')">삭제</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">직원을 등록하면 예약에 담당자를 지정할 수 있습니다.</div>'}</section>`}
+function settingsHTML(){return `<section class="panel"><div class="panelhead"><h3>PC · 휴대폰 클라우드 동기화</h3><span class="muted" id="cloudStatus">${cloudUser?'로그인됨':'로그인 필요'}</span></div><div class="notice">같은 Supabase 계정으로 로그인한 기기끼리 고객·예약·지출·직원·견적서 데이터를 동기화합니다. 기존 기기 데이터는 지우지 않습니다. 작업 사진은 로그인 후 비공개 Supabase Storage에 업로드되어 같은 계정의 기기에서 확인할 수 있습니다. 처음 연결할 때는 이 기기의 데이터와 서버의 기존 데이터가 병합됩니다.</div><div class="field"><label>이메일</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="Supabase 로그인 이메일"></div><div class="field"><label>비밀번호</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Supabase 비밀번호"></div><div class="toolbar">${cloudUser?'<button class="btn secondary" type="button" onclick="cloudSignOut()">로그아웃</button>':'<button class="btn" type="button" onclick="cloudSignIn()">로그인 후 동기화</button><button class="btn secondary" type="button" onclick="cloudSignUp()">계정 만들기</button>'}<button class="btn secondary" type="button" onclick="cloudSyncNow()" ${cloudUser?'':'disabled'}>지금 동기화</button></div><p class="hint">계정은 PC와 휴대폰에서 동일하게 사용하세요. 앱을 HTTPS 주소로 열어야 기기 간 로그인 상태와 동기화가 안정적으로 유지됩니다. Supabase 이메일 인증이 켜져 있으면 가입 후 이메일 인증이 필요할 수 있습니다.</p></section>
+<section class="panel"><div class="panelhead"><h3>고객 사진 공유 설정</h3></div><div class="notice">고객에게는 사진 여러 장이 한 화면에 모인 링크 하나만 전달됩니다. 이를 위해 쌈빡해유 앱이 GitHub Pages 등 HTTPS 주소로 먼저 공개 배포되어 있어야 합니다. 공개 주소에서 앱을 열었다면 아래 주소가 자동으로 채워집니다.</div><div class="grid2"><div class="field"><label>Cloudinary Cloud name</label><input id="cloudName" value="${esc(settings.cloud||'bxcchqpg')}"></div><div class="field"><label>Unsigned upload preset</label><input id="cloudPreset" value="${esc(settings.preset||'ssambbakhayu_upload')}"></div></div><div class="field"><label>앱 공개 주소</label><input id="publicBase" placeholder="https://계정.github.io/저장소/" value="${esc(settings.publicBase||((location.protocol==='http:'||location.protocol==='https:')?location.href.split('#')[0]:''))}"><p class="hint">예: https://계정.github.io/저장소/ · 로컬 파일(file://) 주소는 고객 공유용으로 사용할 수 없습니다.</p></div><div class="toolbar"><button class="btn secondary" type="button" onclick="useCurrentAppAddress()">현재 공개주소 자동 입력</button><button class="btn" onclick="saveSettings()">설정 저장</button></div></section>
+<section class="panel"><div class="panelhead"><h3>클린노바 데이터 가져오기</h3><span class="muted">안전한 병합</span></div><div class="notice">클린노바 이전 준비 JSON을 선택하면 고객 명부와 예약 이력을 기존 쌈빡해유 데이터에 추가합니다. 기존 자료를 덮어쓰거나 삭제하지 않으며, 같은 이전 파일을 다시 선택해도 중복 추가하지 않도록 원본 ID를 확인합니다.</div><div class="toolbar"><button class="btn" type="button" onclick="document.getElementById('migrationFile').click()">이전 JSON 파일 선택</button><span class="muted">현재 고객 ${customers.length}명 · 예약 ${records.length}건</span></div><input id="migrationFile" type="file" accept=".json,application/json" hidden></section>
+<section class="panel"><div class="panelhead"><h3>데이터 백업 · 복원</h3></div><p class="muted">예약, 고객, 사진, 지출, 직원, 설정 데이터를 JSON 파일 하나로 백업합니다. 기기 변경 전에는 반드시 백업하세요.</p><div class="toolbar"><button class="btn" onclick="backup()">데이터 백업 다운로드</button><button class="btn secondary" type="button" onclick="document.getElementById('restoreFile').click()">백업 파일 복원</button><button class="btn secondary" onclick="exportCSV()">예약 엑셀용 CSV</button><button class="btn secondary" onclick="exportExpensesCSV()">지출 CSV</button></div></section>
+<section class="panel"><div class="panelhead"><h3>데이터 저장 안내</h3></div><div class="notice">예약·고객·지출·직원·견적서 데이터는 IndexedDB에 저장하고, 로그인하면 Supabase 동기화를 사용합니다. 사진 원본은 현재 기기별 저장입니다.</div><div class="muted">현재 저장 건수: 고객 ${customers.length}명 · 예약 ${records.length}건 · 지출 ${expenses.length}건 · 직원 ${staff.length}명</div></section>`}
+function cloudMessage(msg,isError=false){const el=$('cloudStatus');if(el){el.textContent=msg;el.style.color=isError?'#bd5149':'#087f8c'}toast(msg)}
+function currentPayload(){return {records,customers,expenses,staff,quotes,settings,deletedRecords,deletedExpenses,deletedStaff,deletedQuotes,savedAt:Date.now()}}
+function mergeRows(localRows,remoteRows,kind='generic'){
+ const map=new Map();
+ const keyOf=x=>{
+  if(!x||typeof x!=='object')return '';
+  const direct=x.id??x.legacyId??x.legacy_id;
+  if(direct!==undefined&&direct!==null&&String(direct).trim())return String(direct).trim();
+  if(kind==='customer'){
+   const phone=String(x.phone||'').replace(/\D/g,'');
+   if(phone)return 'phone:'+phone;
+   const name=String(x.name||x.customerName||'').trim().toLocaleLowerCase();
+   return name?'name:'+name:'';
+  }
+  if(kind==='booking'){
+   const phone=String(x.phone||'').replace(/\D/g,'');
+   const name=String(x.name||x.customerName||'').trim().toLocaleLowerCase();
+   return phone||name?`booking:${phone||name}:${String(x.date||'')}:${String(x.time||'')}:${String(x.service||'')}`:'';
+  }
+  return '';
+ };
+ const stamp=v=>Date.parse(v?.updatedAt||v?.updated_at||v?.importedAt||'')||Number(v?.updated||v?.modifiedAt||v?.created||0);
+ // Merge by stable ID first. On equal timestamps, prefer the server copy so
+ // a device polling after another device's save receives the committed value.
+ for(const x of (localRows||[])){const k=keyOf(x);if(k)map.set(k,x)}
+ for(const x of (remoteRows||[])){
+  const k=keyOf(x);if(!k)continue;
+  const old=map.get(k);
+  if(!old||stamp(x)>=stamp(old))map.set(k,{...x,id:x.id|| (kind==='customer'&&k.startsWith('phone:')?'customer_'+k.slice(7):undefined)});
+ }
+ return [...map.values()];
+}
+function mergePayload(remote){
+ if(!remote||remote.schema!=='ssambbakhayu-v1'||!remote.current_app)return false;
+ const a=remote.current_app;
+ deletedRecords=mergeRows(deletedRecords,a.deletedRecords||[],'generic').map(x=>({id:String(x.id),deletedAt:Number(x.deletedAt)||Date.now()}));
+ const deletedIds=new Set(deletedRecords.map(x=>String(x.id)));
+ records=mergeRows(records,a.records,'booking').filter(x=>!deletedIds.has(String(x.id)));
+ const mergeTombs=(local,remoteRows)=>{const m=new Map();for(const x of [...(local||[]),...(remoteRows||[])]){if(!x||x.id==null)continue;const k=String(x.id),t=Number(x.deletedAt||x.updated||0),old=m.get(k);if(!old||t>=old.deletedAt)m.set(k,{id:k,deletedAt:t||Date.now(),updated:t||Date.now(),updatedAt:x.updatedAt||new Date(t||Date.now()).toISOString()})}return [...m.values()]};
+ deletedExpenses=mergeTombs(deletedExpenses,a.deletedExpenses);const deadExpenses=new Set(deletedExpenses.map(x=>String(x.id)));
+ expenses=mergeRows(expenses,a.expenses,'expense').filter(x=>!deadExpenses.has(String(x.id)));
+ deletedStaff=mergeTombs(deletedStaff,a.deletedStaff);const deadStaff=new Set(deletedStaff.map(x=>String(x.id)));
+ staff=mergeRows(staff,a.staff,'staff').filter(x=>!deadStaff.has(String(x.id)));
+ deletedQuotes=mergeTombs(deletedQuotes,a.deletedQuotes);const deadQuotes=new Set(deletedQuotes.map(x=>String(x.id)));
+ quotes=mergeRows(quotes,a.quotes,'quote').filter(x=>!deadQuotes.has(String(x.id)));
+ customers=mergeRows(customers,a.customers,'customer');
+ settings={...(a.settings||{}),...settings};return true
+}
+function scheduleCloudPush(){clearTimeout(cloudPushTimer);cloudPushTimer=setTimeout(async()=>{if(!cloudUser)return;if(cloudBusy){scheduleCloudPush();return}const ok=await cloudSyncNow(true);if(!ok&&cloudUser){clearTimeout(cloudPushTimer);cloudPushTimer=setTimeout(()=>cloudSyncNow(true),5000)}},650)}
+async function cloudSignIn(){if(!supabaseClient){cloudMessage('Supabase 연결 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.',true);return}const email=$('cloudEmail')?.value.trim(),password=$('cloudPassword')?.value;if(!email||!password){cloudMessage('이메일과 비밀번호를 입력해 주세요.',true);return}try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;cloudUser=data.user;await cloudSyncNow(false);startCloudPolling();render();cloudMessage('로그인 및 동기화 연결 완료')}catch(e){cloudMessage('로그인 실패: '+(e.message||'계정 정보를 확인해 주세요.'),true)}}
+async function cloudSignUp(){if(!supabaseClient){cloudMessage('Supabase 연결 라이브러리를 불러오지 못했습니다.',true);return}const email=$('cloudEmail')?.value.trim(),password=$('cloudPassword')?.value;if(!email||!password){cloudMessage('이메일과 비밀번호를 입력해 주세요.',true);return}if(password.length<8){cloudMessage('비밀번호는 8자 이상 입력해 주세요.',true);return}try{const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)throw error;if(data.session){cloudUser=data.user;await cloudSyncNow(false);startCloudPolling();render();cloudMessage('계정 생성 및 동기화 연결 완료')}else cloudMessage('가입 요청 완료. 이메일 인증 후 로그인해 주세요.')}catch(e){cloudMessage('계정 생성 실패: '+(e.message||''),true)}}
+async function cloudSignOut(){if(!supabaseClient)return;try{await supabaseClient.auth.signOut();cloudUser=null;clearInterval(cloudPollTimer);cloudPollTimer=null;if(cloudRealtimeChannel){supabaseClient.removeChannel(cloudRealtimeChannel);cloudRealtimeChannel=null;}render();cloudMessage('로그아웃했습니다. 이 기기의 데이터는 유지됩니다.')}catch(e){cloudMessage('로그아웃 실패: '+e.message,true)}}
+function photoMarkupAttrs(p){const data=typeof p==='string'?p:p?.data;if(data&&data.startsWith('data:image/'))return `src="${data}"`;if(p?.storagePath)return `data-photo-path="${esc(p.storagePath)}" src=""`;return 'src=""'}
+async function signedPhotoUrl(path){if(!supabaseClient||!cloudUser||!path)return '';const cached=photoUrlCache.get(path);if(cached&&cached.expires>Date.now()+30000)return cached.url;const {data,error}=await supabaseClient.storage.from('ssambakhayu-photos').createSignedUrl(path,3600);if(error)throw error;photoUrlCache.set(path,{url:data.signedUrl,expires:Date.now()+3500000});return data.signedUrl}
+async function refreshCloudPhotoImages(){const imgs=[...document.querySelectorAll('img[data-photo-path]')];for(const img of imgs){try{const url=await signedPhotoUrl(img.dataset.photoPath);if(url&&img.isConnected)img.src=url}catch(e){console.warn('Photo preview failed',e)}}}
+async function uploadLocalPhotosToStorage(){if(!supabaseClient||!cloudUser)return;let changed=false;for(const r of records){if(!Array.isArray(r.photos))continue;for(let i=0;i<r.photos.length;i++){let p=r.photos[i];if(typeof p==='string')p={data:p};if(!p?.data?.startsWith('data:image/'))continue;const blob=await(await fetch(p.data)).blob();const path=`${cloudUser.id}/${r.id}/${id()}.jpg`;const {error}=await supabaseClient.storage.from('ssambakhayu-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;r.photos[i]={storagePath:path,name:p.name||'photo.jpg',type:'image/jpeg',uploadedAt:new Date().toISOString()};changed=true}}if(changed){const ok=await persistLocalOnly();if(!ok)throw new Error('사진 경로 저장 실패')}}
+async function cloudSyncNow(silent=false){
+ if(!supabaseClient||!cloudUser)return false;
+ if(cloudBusy){if(!silent)scheduleCloudPush();return false}
+ cloudBusy=true;
+ try{
+  await uploadLocalPhotosToStorage();
+  const {data:row,error:readErr}=await supabaseClient.from('ssambbakhayu_sync').select('user_id,app_data,updated_at').eq('user_id',cloudUser.id).maybeSingle();
+  if(readErr)throw readErr;
+  const appData=row?.app_data||{};
+  let merged=false;
+  if(appData.schema==='ssambbakhayu-v1'&&appData.current_app)merged=mergePayload(appData);
+  else if(row&&appData&&typeof appData==='object'){
+   // Keep the legacy payload untouched under legacy_backup; never treat it as current app data.
+  }
+  const payload={schema:'ssambbakhayu-v1',current_app:currentPayload(),legacy_backup:appData.schema==='ssambbakhayu-v1'?(appData.legacy_backup||null):appData,client_updated_at:new Date().toISOString()};
+  const {error:writeErr}=await supabaseClient.from('ssambbakhayu_sync').upsert({user_id:cloudUser.id,app_data:payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(writeErr)throw writeErr;
+  cloudLastUpdated=new Date().toISOString();
+  const ok=await persistLocalOnly();if(!ok)throw new Error('기기 내부 저장 실패');
+  if(!silent){render();cloudMessage('동기화 완료 · 고객 '+customers.length+'명 / 예약 '+records.length+'건');}
+  else if(merged){render();}
+  return true;
+ }catch(e){
+  console.error('Cloud sync error',e);
+  if(!silent)cloudMessage('동기화 실패: '+(e.message||'연결 및 권한을 확인해 주세요.'),true);
+  return false;
+ }finally{cloudBusy=false;}
+}
+async function persistLocalOnly(){const payload=currentPayload();let db;try{db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put(payload,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});return true}catch(e){console.error(e);return false}finally{if(db)db.close()}}
+async function cloudPullNow(){if(!supabaseClient||!cloudUser||cloudBusy)return false;cloudBusy=true;try{const {data:row,error}=await supabaseClient.from('ssambbakhayu_sync').select('user_id,app_data,updated_at').eq('user_id',cloudUser.id).maybeSingle();if(error)throw error;const appData=row?.app_data;if(appData?.schema==='ssambbakhayu-v1'&&appData.current_app){const changed=mergePayload(appData);if(changed){const ok=await persistLocalOnly();if(!ok)throw new Error('기기 내부 저장 실패');render()}cloudLastUpdated=row.updated_at||null}return true}catch(e){console.error('Cloud pull error',e);return false}finally{cloudBusy=false}}
+function startCloudPolling(){
+ clearInterval(cloudPollTimer);
+ // Realtime push: when Supabase Realtime is enabled, receive changes immediately.
+ try{
+  if(cloudRealtimeChannel){supabaseClient.removeChannel(cloudRealtimeChannel);cloudRealtimeChannel=null;}
+  if(supabaseClient&&cloudUser){
+   cloudRealtimeChannel=supabaseClient.channel('ssambakhayu-sync-'+cloudUser.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'ssambakhayu_sync',filter:'user_id=eq.'+cloudUser.id},()=>{
+      if(!cloudUser)return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer=setTimeout(()=>{if(!document.hidden)cloudPullNow();},350);
+    }).subscribe();
+  }
+ }catch(e){console.warn('Realtime unavailable; polling fallback active',e);}
+ // Fallback polling remains active in case Realtime is not enabled in Supabase.
+ cloudPollTimer=setInterval(()=>{if(cloudUser&&!document.hidden)cloudPullNow()},8000);
+} 
+async function restoreCloudSession(){if(!supabaseClient)return;try{const {data}=await supabaseClient.auth.getSession();if(data.session){cloudUser=data.session.user;startCloudPolling()}}catch(e){console.warn('Auth restore failed',e)}}
+function go(p){page=p;render();window.scrollTo(0,0)}
+function refreshBookingCustomerSuggestions(){const map=new Map();[...customers,...records].forEach(x=>{const name=String(x.name||x.customerName||'').trim();if(!name)return;const key=name.toLocaleLowerCase();const prev=map.get(key)||{};map.set(key,{name,phone:x.phone||prev.phone||'',address:x.address||x.addr||prev.address||''})});$('rCustomerSuggestions').innerHTML=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(x=>`<option value="${esc(x.name)}"></option>`).join('')}
+function applyBookingCustomerSuggestion(){const name=$('rName').value.trim().toLocaleLowerCase();const found=[...customers,...records].find(x=>String(x.name||x.customerName||'').trim().toLocaleLowerCase()===name);if(!found)return;if(!$('rPhone').value.trim())$('rPhone').value=found.phone||'';if(!$('rAddress').value.trim())$('rAddress').value=found.address||found.addr||''}
+$('rName').addEventListener('change',applyBookingCustomerSuggestion);
+function openBooking(r=null,date=null,name='',phone='',address=''){pendingPhotos=r?(r.photos||[]).map(p=>typeof p==='string'?{data:p}:p):[];$('bookingForm').reset();refreshBookingCustomerSuggestions();$('rId').value=r?.id||'';$('bookingTitle').textContent=r?'예약 수정':'예약 등록';$('rName').value=r?.name||name;$('rPhone').value=r?.phone||phone;$('rDate').value=r?.date||date||today();$('rTime').value=r?.time||'';$('rAddress').value=r?.address||address;$('rService').value=r?.service||'';$('rQty').value=Math.max(1,Number(r?.qty??r?.quantity)||1);$('rAmount').value=r?.amount??r?.totalAmount??0;$('rStatus').value=r?.status||'예약';$('rPayment').value=r?.payment||'미결제';$('rMemo').value=r?.memo||'';$('rNextVisit').value=r?.nextVisit||'';$('rStaff').innerHTML='<option value="">미지정</option>'+staff.map(s=>`<option>${esc(s.name)}</option>`).join('');$('rStaff').value=r?.staff||'';showPendingPhotos();$('bookingDialog').showModal()}
+function editBooking(id){const r=records.find(x=>x.id===id);if(r)openBooking(r)}
+function closeDialog(id){$(id).close()}
+function showPendingPhotos(){$('rPhotoPreview').innerHTML=pendingPhotos.map((p,i)=>`<div style="position:relative"><img class="photo" ${photoMarkupAttrs(p)} alt="첨부 사진"><button type="button" class="btn red small" style="position:absolute;right:2px;top:2px;padding:2px 6px" onclick="removePending(${i})">×</button></div>`).join('');refreshCloudPhotoImages()}
+function removePending(i){pendingPhotos.splice(i,1);showPendingPhotos()}
+function compress(file){return new Promise((resolve,reject)=>{const rd=new FileReader();rd.onerror=reject;rd.onload=()=>{const im=new Image();im.onerror=reject;im.onload=()=>{const scale=Math.min(1,1000/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve({name:file.name,type:'image/jpeg',data:c.toDataURL('image/jpeg',.58)})};im.src=rd.result};rd.readAsDataURL(file)})}
+$('rPhotos').addEventListener('change',async e=>{for(const f of [...e.target.files]){try{pendingPhotos.push(await compress(f))}catch{toast('사진을 읽지 못했습니다.')}}showPendingPhotos();e.target.value=''});
+$('bookingForm').addEventListener('submit',e=>{e.preventDefault();const rid=$('rId').value||id(),old=records.find(r=>r.id===rid),qty=Number($('rQty').value),amount=Number($('rAmount').value);if(!Number.isInteger(qty)||qty<1){toast('수량은 1 이상의 정수로 입력해 주세요.');return}if(!Number.isFinite(amount)||amount<0){toast('총 금액을 확인해 주세요.');return}const r={id:rid,name:$('rName').value.trim(),phone:$('rPhone').value.trim(),date:$('rDate').value,time:$('rTime').value,address:$('rAddress').value.trim(),service:$('rService').value.trim(),qty,amount,status:$('rStatus').value,payment:$('rPayment').value,memo:$('rMemo').value.trim(),staff:$('rStaff').value,nextVisit:$('rNextVisit').value,photos:pendingPhotos,created:old?.created||Date.now(),updated:Date.now(),updatedAt:new Date().toISOString(),customerLink:old?.customerLink||'',customerPhotoUrls:old?.customerPhotoUrls||[]};if(!r.name){toast('고객명을 입력해 주세요.');return}const i=records.findIndex(x=>x.id===rid);if(i>=0)records[i]=r;else records.push(r);persist().then(ok=>{if(ok){closeDialog('bookingDialog');render();toast('예약 정보가 저장되었습니다.')}})})
+function markBookingUpdated(r){const t=Date.now();r.updated=t;r.updatedAt=new Date(t).toISOString();return r}
+function nextStatus(id){const r=records.find(x=>x.id===id);if(!r)return;r.status=r.status==='예약'?'작업중':r.status==='작업중'?'완료':'예약';markBookingUpdated(r);persist();render();toast('작업 상태를 변경했습니다.')}
+function togglePay(id){const r=records.find(x=>x.id===id);if(!r)return;r.payment=r.payment==='결제완료'?'미결제':'결제완료';markBookingUpdated(r);persist();render();toast('결제 상태를 변경했습니다.')}
+async function deleteBooking(id){const r=records.find(x=>x.id===id);if(r&&confirm(`${r.name} 예약을 삭제할까요?`)){records=records.filter(x=>String(x.id)!==String(id));deletedRecords=deletedRecords.filter(x=>String(x.id)!==String(id));deletedRecords.push({id:String(id),deletedAt:Date.now()});const ok=await persist();render();toast(ok?'예약 삭제 및 동기화 대기':'예약을 삭제했지만 저장에 실패했습니다.')}}
+function openExpense(){ $('expenseForm').reset();$('eId').value='';$('eDate').value=today();$('expenseDialog').showModal()}
+$('expenseForm').addEventListener('submit',async e=>{e.preventDefault();const now=Date.now();const item={id:$('eId').value||id(),date:$('eDate').value,category:$('eCategory').value,amount:Number($('eAmount').value),method:$('eMethod').value,memo:$('eMemo').value.trim(),created:now,updated:now,updatedAt:new Date(now).toISOString()};if(item.amount<0){toast('금액을 확인해 주세요.');return}expenses.push(item);const ok=await persist();if(ok){closeDialog('expenseDialog');render();toast('지출을 저장했습니다.')}});
+async function deleteExpense(id){
+ if(!confirm('이 지출 내역을 삭제할까요?'))return;
+ const key=String(id),deletedAt=Date.now();
+ expenses=expenses.filter(x=>String(x.id)!==key);
+ deletedExpenses=deletedExpenses.filter(x=>String(x.id)!==key);
+ deletedExpenses.push({id:key,deletedAt,updated:deletedAt,updatedAt:new Date(deletedAt).toISOString()});
+ const saved=await persist();
+ if(!saved){render();toast('지출 삭제 후 기기 저장에 실패했습니다.');return}
+ render();
+ if(cloudUser){
+   const pushed=await cloudSyncNow(false);
+   if(pushed)toast('지출 삭제 및 클라우드 반영 완료');
+   else toast('기기에서는 삭제됐지만 클라우드 반영에 실패했습니다. 다시 동기화해 주세요.');
+ }else toast('지출을 삭제했습니다. 클라우드 로그인 후 동기화해 주세요.');
+}
+function openStaff(){$('staffForm').reset();$('staffDialog').showModal()}
+$('staffForm').addEventListener('submit',e=>{e.preventDefault();const now=Date.now();staff.push({id:id(),name:$('sName').value.trim(),phone:$('sPhone').value.trim(),memo:$('sMemo').value.trim(),created:now,updated:now,updatedAt:new Date(now).toISOString()});persist();closeDialog('staffDialog');render();toast('직원을 등록했습니다.')})
+async function deleteStaff(id){if(!confirm('직원을 삭제할까요?'))return;const now=Date.now();staff=staff.filter(x=>String(x.id)!==String(id));deletedStaff=deletedStaff.filter(x=>String(x.id)!==String(id));deletedStaff.push({id:String(id),deletedAt:now,updated:now,updatedAt:new Date(now).toISOString()});await persist();render();if(cloudUser){const ok=await cloudSyncNow(false);toast(ok?'직원 삭제 및 동기화 완료':'직원 삭제 저장 완료 · 클라우드 재동기화 필요')}}
+function newQuote(){ const dialog=$('quoteDialog'); const form=$('quoteForm'); if(!dialog||!form){console.error('견적서 입력창 요소를 찾을 수 없습니다.');toast('견적서 화면을 불러오지 못했습니다.');return} form.reset();$('qId').value='';$('qQty').value=1;$('qExtra').value=0;$('qDiscount').value=0;dialog.showModal() }
+function quoteData(){const qty=Math.max(1,Number($('qQty').value)||1),unit=Math.max(0,Number($('qUnit').value)||0),extra=Math.max(0,Number($('qExtra').value)||0),discount=Math.max(0,Number($('qDiscount').value)||0);const now=Date.now();return {id:$('qId').value||id(),createdAt:now,updated:now,updatedAt:new Date(now).toISOString(),name:$('qName').value.trim(),phone:$('qPhone').value.trim(),address:$('qAddress').value.trim(),service:$('qService').value.trim(),date:$('qDate').value,qty,unit,extra,discount,subtotal:qty*unit,total:Math.max(0,qty*unit+extra-discount),validity:Number($('qValidity').value)||7,vat:$('qVat').value,detail:$('qDetail').value.trim(),memo:$('qMemo').value.trim(),created:today()}}
+$('quoteForm').addEventListener('submit',async e=>{e.preventDefault();const q=quoteData();if(!q.name||!q.service){toast('고객명과 서비스명을 입력해 주세요.');return}const i=quotes.findIndex(x=>x.id===q.id);if(i>=0)quotes[i]=q;else quotes.unshift(q);if(!await persist())return;$('quoteDialog').close();showQuote(q.id)});
+function quoteMarkup(q){const expires=new Date(new Date(q.created+'T00:00:00').getTime()+q.validity*86400000).toISOString().slice(0,10);const vat=q.vat==='included'?'부가세 포함':q.vat==='excluded'?'부가세 별도':'부가세 해당 없음';return `<div class="quote-paper" style="font-family:Arial,'Noto Sans KR',sans-serif;color:#20332a;max-width:760px;margin:auto;padding:22px;background:#fff"><div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #173f35;padding-bottom:18px"><div><div style="font-size:12px;letter-spacing:3px;color:#688174;font-weight:800">PROFESSIONAL SERVICE ESTIMATE</div><h1 style="margin:7px 0 3px;font-size:30px;color:#173f35">견 적 서</h1><div style="font-size:12px;color:#718078">쌈빡해유 · 클리닝 서비스</div><div style="font-size:12px;line-height:1.9;color:#52645a;margin-top:7px">사업자번호 863 24 02308<br>연락처 010 2488 9109</div></div><div style="text-align:right;font-size:12px;line-height:1.8;color:#63766b">견적번호 ${esc(q.id.slice(-8).toUpperCase())}<br>발행일 ${esc(q.created)}<br>유효기간 ${esc(expires)}까지</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px 0"><div><div style="font-size:11px;color:#718078;font-weight:bold;margin-bottom:6px">CUSTOMER</div><b style="font-size:18px">${esc(q.name)} 고객님</b><div style="font-size:12px;line-height:1.8;margin-top:7px;color:#52645a">연락처 ${esc(q.phone||'-')}<br>작업 주소 ${esc(q.address||'-')}</div></div><div style="background:#f3f7f1;border-radius:12px;padding:14px"><div style="font-size:11px;color:#718078;font-weight:bold">ESTIMATED TOTAL</div><div style="font-size:25px;font-weight:900;color:#173f35;margin:5px 0">${money(q.total)}</div><div style="font-size:11px;color:#718078">${vat}</div></div></div><h3 style="font-size:14px;margin:8px 0">서비스 및 비용 내역</h3><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#f1f5ef"><th style="padding:11px;border-bottom:1px solid #dce5dc;text-align:left">서비스 항목</th><th style="padding:11px;border-bottom:1px solid #dce5dc;text-align:right">수량</th><th style="padding:11px;border-bottom:1px solid #dce5dc;text-align:right">단가</th><th style="padding:11px;border-bottom:1px solid #dce5dc;text-align:right">금액</th></tr></thead><tbody><tr><td style="padding:13px 11px;border-bottom:1px solid #e8eee7"><b>${esc(q.service)}</b>${q.date?`<div style="font-size:11px;color:#718078;margin-top:4px">희망 작업일 ${esc(q.date)}</div>`:''}</td><td style="padding:13px 11px;text-align:right;border-bottom:1px solid #e8eee7">${q.qty}</td><td style="padding:13px 11px;text-align:right;border-bottom:1px solid #e8eee7">${money(q.unit)}</td><td style="padding:13px 11px;text-align:right;border-bottom:1px solid #e8eee7">${money(q.subtotal)}</td></tr>${q.extra?`<tr><td colspan="3" style="padding:9px 11px;text-align:right">추가 비용</td><td style="padding:9px 11px;text-align:right">${money(q.extra)}</td></tr>`:''}${q.discount?`<tr><td colspan="3" style="padding:9px 11px;text-align:right">할인</td><td style="padding:9px 11px;text-align:right">-${money(q.discount)}</td></tr>`:''}</tbody></table><div style="text-align:right;padding:15px 8px;border-bottom:2px solid #173f35"><span style="font-size:12px;color:#718078;margin-right:18px">최종 견적 금액</span><b style="font-size:24px;color:#173f35">${money(q.total)}</b></div>${q.detail?`<section style="margin-top:18px"><h3 style="font-size:13px">작업 범위 및 상세 안내</h3><p style="white-space:pre-line;font-size:12px;line-height:1.8;color:#52645a">${esc(q.detail)}</p></section>`:''}<section style="margin-top:18px;background:#f7f9f6;padding:14px;border-radius:10px"><h3 style="font-size:13px;margin:0 0 7px">안내사항</h3><p style="font-size:11px;line-height:1.8;color:#52645a;margin:0">• 본 견적은 발행일로부터 ${q.validity}일간 유효합니다.<br>• 실제 작업 범위와 금액은 현장 상태 및 고객 요청 사항 확인 후 최종 확정됩니다.<br>• 추가 작업이 필요한 경우 사전에 안내하고 동의 후 진행합니다.<br>${q.memo?esc(q.memo).replace(/\n/g,'<br>'):''}</p></section><div style="margin-top:28px;padding-top:14px;border-top:1px solid #e1e9e0;text-align:center;color:#718078;font-size:11px;line-height:1.8">쌈빡해유를 믿고 문의해 주셔서 감사합니다.<br><b style="color:#173f35">정직한 작업 · 꼼꼼한 마무리</b></div></div>`}
+function showQuote(qid){const q=quotes.find(x=>x.id===qid);if(!q)return;docHtml=quoteMarkup(q);$('docBody').innerHTML=docHtml;$('docDialog').showModal()}
+function sendQuote(qid){const q=quotes.find(x=>x.id===qid);if(!q)return;const msg=`[쌈빡해유 견적 안내]\n${q.name} 고객님, 요청하신 ${q.service} 견적 안내드립니다.\n견적 금액: ${money(q.total)} (${q.vat==='included'?'부가세 포함':q.vat==='excluded'?'부가세 별도':'부가세 해당 없음'})\n유효기간: 발행일로부터 ${q.validity}일\n상세 견적서는 첨부 또는 별도 전달드리겠습니다. 궁금하신 점은 편하게 문의해 주세요. 감사합니다.\n- 쌈빡해유`;const phone=(q.phone||'').replace(/[^0-9+]/g,'');location.href=`sms:${phone}?body=${encodeURIComponent(msg)}`}
+async function deleteQuote(qid){if(!confirm('이 견적서를 삭제할까요?'))return;const now=Date.now();quotes=quotes.filter(q=>String(q.id)!==String(qid));deletedQuotes=deletedQuotes.filter(x=>String(x.id)!==String(qid));deletedQuotes.push({id:String(qid),deletedAt:now,updated:now,updatedAt:new Date(now).toISOString()});await persist();render();if(cloudUser){const ok=await cloudSyncNow(false);toast(ok?'견적서 삭제 및 동기화 완료':'견적서 삭제 저장 완료 · 클라우드 재동기화 필요')}}
+function openDoc(rid,type){const r=records.find(x=>x.id===rid);if(!r)return;const receipt=type==='receipt';docHtml=`<div style="font-family:Arial,'Noto Sans KR',sans-serif;color:#182720"><div style="text-align:center;border-bottom:2px solid #173f35;padding-bottom:14px"><h1 style="margin:0;color:#173f35">쌈빡해유</h1><h2>${receipt?'결제 영수증':'작업 견적서'}</h2></div><p>발행일: ${today()}</p><p>고객명: <b>${esc(r.name)}</b><br>연락처: ${esc(r.phone||'-')}<br>주소: ${esc(r.address||'-')}</p><table style="width:100%;border-collapse:collapse"><tr><th style="border:1px solid #ddd;padding:9px">작업일</th><th style="border:1px solid #ddd;padding:9px">서비스</th><th style="border:1px solid #ddd;padding:9px">금액</th></tr><tr><td style="border:1px solid #ddd;padding:9px">${esc(r.date||'-')} ${esc(r.time||'')}</td><td style="border:1px solid #ddd;padding:9px">${esc(r.service||'-')} (수량 ${Math.max(1,Number(r.qty??r.quantity)||1)})</td><td style="border:1px solid #ddd;padding:9px;text-align:right">${money(r.amount)}</td></tr></table><h2 style="text-align:right">합계: ${money(r.amount)}</h2><p>결제 상태: ${esc(r.payment)}</p><p>메모: ${esc(r.memo||'-')}</p><p style="text-align:center;margin-top:45px;color:#718078">쌈빡해유를 이용해 주셔서 감사합니다.</p></div>`;$('docBody').innerHTML=docHtml;$('docDialog').showModal()}
+function sendCompletionReport(id){
+ const r=records.find(x=>String(x.id)===String(id));if(!r)return;
+ if(r.status!=='완료'){toast('작업 상태를 먼저 완료로 변경해 주세요.');return}
+ const phone=(r.phone||'').replace(/[^0-9+]/g,'');
+ if(!phone){toast('고객 연락처가 등록되어 있지 않습니다.');return}
+ const photoLine=r.customerLink?`\n\n■ 작업 사진\n${r.customerLink}`:'';
+ const msg=`[쌈빡해유 작업 완료 보고]\n\n${r.name} 고객님, 안녕하세요. 쌈빡해유입니다.\n요청하신 청소 작업이 완료되어 안내드립니다.\n\n■ 작업 완료 내역\n- 작업일: ${r.date||'별도 일정 확인'}${r.time?' '+r.time:''}\n- 작업 내용: ${r.service||'청소 작업'}\n- 작업 수량: ${Math.max(1,Number(r.qty??r.quantity)||1)}\n- 작업 금액: ${money(r.amount)}\n- 진행 상태: 완료\n- 마무리 점검: 작업 구역 정리 및 완료 상태 확인\n${photoLine}\n\n■ 결제 안내\n- 은행: 기업은행\n- 계좌번호: 01024889109\n- 예금주: 신*린\n\n이용해 주셔서 감사합니다. 앞으로도 꼼꼼하고 정직한 서비스로 보답하겠습니다.\n쌈빡해유 드림`;
+ location.href=`sms:${phone}?body=${encodeURIComponent(msg)}`;
+}
+function printDocument(){const w=window.open('','_blank');if(!w){toast('팝업을 허용한 뒤 다시 시도해 주세요.');return}w.document.write('<html><head><meta charset="utf-8"><title>쌈빡해유 문서</title><style>body{font-family:Arial,sans-serif;padding:35px;max-width:750px;margin:auto}th{text-align:left;background:#f4f6f0}</style></head><body>'+docHtml+'</body></html>');w.document.close();w.focus();w.print()}
+async function uploadPhoto(data,cloud,preset){
+ const blob=await(await fetch(data)).blob(),fd=new FormData();fd.append('file',blob,'photo.jpg');fd.append('upload_preset',preset);
+ const res=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`,{method:'POST',body:fd});
+ let j={};try{j=await res.json()}catch{}
+ if(!res.ok||!j.secure_url)throw new Error(j.error?.message||`Cloudinary 업로드 오류 (${res.status})`);
+ return j.secure_url;
+}
 function b64(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-async function makeShare(r){const s=settings(),cloud=s.cloud||'aaud0ax6',preset=s.preset||'ssambbakhayu_upload';if(!r.photos?.length){notify('먼저 작업 사진을 등록해 주세요.');return}if(!s.publicBase){notify('설정에서 앱 공개 주소를 먼저 입력해 주세요.');$('settingsDialog').showModal();return}try{notify('사진 업로드 중입니다. 잠시 기다려 주세요.');const urls=[];for(const p of r.photos)urls.push(await uploadPhoto(p.data,cloud,preset));const payload={n:r.name,d:r.date,s:r.service,p:urls};const base=s.publicBase.replace(/\/$/,'')+'/';const long=base+'#customer='+b64(payload);let short='';try{const u='https://is.gd/create.php?format=json&url='+encodeURIComponent(long);const x=await fetch(u);const j=await x.json();if(j.shorturl)short=j.shorturl}catch{}const link=short||long;await navigator.clipboard.writeText(link);r.customerLink=link;r.customerPhotoUrls=urls;save();notify(short?'사진 링크를 만들고 단축해 복사했습니다.':'사진 링크를 복사했습니다. 단축 서비스 연결은 실패해 긴 링크를 사용합니다.')}catch(err){notify('링크 생성 실패: '+err.message)}}
-$('settingsBtn').onclick=()=>{const s=settings();$('cloudName').value=s.cloud||'aaud0ax6';$('cloudPreset').value=s.preset||'ssambbakhayu_upload';$('publicBase').value=s.publicBase||'https://0810yis-bit.github.io/ssambbakhayu/';$('settingsDialog').showModal()};$('cancelSettings').onclick=()=>$('settingsDialog').close();$('saveSettings').onclick=()=>{localStorage.setItem(SET,JSON.stringify({cloud:$('cloudName').value.trim(),preset:$('cloudPreset').value.trim(),publicBase:$('publicBase').value.trim()}));$('settingsDialog').close();notify('설정을 저장했습니다.')};
-$('backupBtn').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,records,settings:settings()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ssambbakhayu-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.records))throw Error('백업 형식이 올바르지 않습니다');if(confirm('현재 데이터를 백업 파일 내용으로 교체할까요?')){records=data.records;save();if(data.settings)localStorage.setItem(SET,JSON.stringify(data.settings));render();notify('복원했습니다.')}}catch(err){notify(err.message)}e.target.value=''};
-function customerView(){const raw=location.hash.match(/#customer=([^&]+)/)?.[1];if(!raw)return false;try{const str=atob(raw.replace(/-/g,'+').replace(/_/g,'/'));const bytes=Uint8Array.from(str,c=>c.charCodeAt(0));const p=JSON.parse(new TextDecoder().decode(bytes));document.body.innerHTML=`<header><h1>쌈빡해유 작업 사진</h1><p>고객 확인용 사진 페이지</p></header><main class="customer"><h2>${esc(p.n||'고객님')} 작업 내역</h2><p>${esc(p.d||'')} · ${esc(p.s||'')}</p>${(p.p||[]).map(url=>`<img src="${esc(url)}" alt="작업 사진">`).join('')}<p class="hint">쌈빡해유</p></main>`;return true}catch{return false}}
-if(!customerView()){load();render()}
+async function shareCustomer(id){
+ const r=records.find(x=>String(x.id)===String(id));if(!r)return;
+ if(!Array.isArray(r.photos)||!r.photos.length){toast('먼저 예약 수정에서 작업 사진을 등록해 주세요.');return}
+ const cloud=(settings.cloud||'bxcchqpg').trim(),preset=(settings.preset||'ssambbakhayu_upload').trim();
+ let base=(settings.publicBase||'').trim();
+ if(!base&&/^https?:$/.test(location.protocol))base=location.href.split('#')[0];
+ if(!base||!/^https?:\/\//i.test(base)){
+  toast('사진 공유 링크를 만들려면 앱 공개 주소가 필요합니다. 설정에서 공개 주소를 입력해 주세요.');go('settings');return;
+ }
+ if(!cloud||!preset){toast('Cloudinary 이름과 업로드 프리셋을 확인해 주세요.');go('settings');return}
+ try{
+  toast('작업 사진을 공유용으로 준비하고 있습니다.');const urls=[];
+  const saved=Array.isArray(r.customerPhotoUrls)?r.customerPhotoUrls:[];
+  for(let i=0;i<r.photos.length;i++){
+   const photo=r.photos[i],data=typeof photo==='string'?photo:photo?.data;
+   if(data&&data.startsWith('data:image/')){urls.push(await uploadPhoto(data,cloud,preset));continue}
+   if(photo?.storagePath){
+    if(!supabaseClient||!cloudUser)throw Error('클라우드 사진을 공유하려면 먼저 동기화 계정에 로그인해 주세요.');
+    const signed=await signedPhotoUrl(photo.storagePath),response=await fetch(signed);
+    if(!response.ok)throw Error(`사진 ${i+1}번을 불러오지 못했습니다.`);
+    const blob=await response.blob(),reader=new FileReader(),dataUrl=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)});
+    urls.push(await uploadPhoto(dataUrl,cloud,preset));continue;
+   }
+   if(saved[i]&&/^https:\/\//i.test(saved[i])){urls.push(saved[i]);continue}
+   throw Error(`사진 ${i+1}번 데이터를 읽을 수 없습니다. 사진을 다시 첨부해 주세요.`);
+  }
+  const payload={n:r.name,d:r.date,s:r.service,p:urls};
+  const cleanBase=base.split('#')[0].replace(/\/$/,'');
+  const link=cleanBase+'/#customer='+b64(payload);
+  r.customerPhotoUrls=urls;r.customerLink=link;
+  if(!await persist())throw Error('사진 링크 저장에 실패했습니다.');
+  const phone=(r.phone||'').replace(/[^0-9+]/g,'');
+  const msg=`[쌈빡해유 작업 사진 안내]\n${r.name} 고객님, 작업 사진을 아래 링크에서 확인하실 수 있습니다.\n${link}\n이용해 주셔서 감사합니다.\n쌈빡해유 드림`;
+  try{await navigator.clipboard.writeText(link)}catch{}
+  if(phone){location.href=`sms:${phone}?body=${encodeURIComponent(msg)}`;toast('사진 링크를 만들었습니다. 문자 작성 화면에서 내용을 확인하고 전송해 주세요.')}
+  else{window.prompt('고객 연락처가 없어 링크를 복사해 주세요.',link);toast('사진 링크를 만들었습니다.')}
+ }catch(err){console.error(err);toast('사진 공유 실패: '+(err.message||'공개 주소와 업로드 설정을 확인해 주세요.'))}
+}
+function useCurrentAppAddress(){
+ if(!/^https?:$/.test(location.protocol)){toast('먼저 GitHub Pages 등 공개된 HTTPS 주소로 앱을 열어 주세요.');return}
+ const field=$('publicBase');if(field)field.value=location.href.split('#')[0];toast('현재 공개 주소를 입력했습니다. 설정 저장을 눌러 주세요.');
+}
+function saveSettings(){settings={cloud:$('cloudName').value.trim(),preset:$('cloudPreset').value.trim(),publicBase:$('publicBase').value.trim()};persist();toast('설정을 저장했습니다.')}
+function backupDataObject(){
+ return {app:'ssambbakhayu',version:5,records,customers,expenses,staff,quotes,settings,deletedRecords,deletedExpenses,deletedStaff,deletedQuotes,exportedAt:new Date().toISOString()};
+}
+function backup(){
+ try{
+  const data=backupDataObject(),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='ssambbakhayu-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);toast('백업 파일을 다운로드했습니다.');
+ }catch(err){console.error(err);toast('백업 실패: '+(err.message||'저장 공간을 확인해 주세요.'))}
+}
+$('restoreFile').addEventListener('change',async e=>{
+ const input=e.target,f=input.files&&input.files[0];if(!f)return;
+ try{
+  const raw=await f.text();if(!raw.trim())throw Error('선택한 파일이 비어 있습니다.');
+  const d=JSON.parse(raw);
+  const incoming=Array.isArray(d)?d:(Array.isArray(d.records)?d.records:null);
+  if(!incoming||!incoming.every(x=>x&&typeof x==='object'))throw Error('쌈빡해유 백업 JSON 파일이 아닙니다. 백업 파일(.json)을 선택해 주세요.');
+  const incomingCustomers=Array.isArray(d.customers)?d.customers:[];
+  const incomingExpenses=Array.isArray(d.expenses)?d.expenses:[];
+  const incomingStaff=Array.isArray(d.staff)?d.staff:[];
+  const incomingQuotes=Array.isArray(d.quotes)?d.quotes:[];
+  if(!confirm(`백업 파일을 복원할까요?\n고객 ${incomingCustomers.length}명 · 예약 ${incoming.length}건 · 지출 ${incomingExpenses.length}건 · 직원 ${incomingStaff.length}명 · 견적 ${incomingQuotes.length}건\n\n복원 전 현재 데이터도 백업 파일로 먼저 다운로드합니다.`))return;
+  backup();
+  const old={records,customers,expenses,staff,quotes,settings,deletedRecords,deletedExpenses,deletedStaff,deletedQuotes};
+  records=incoming.map(r=>({...r,id:r.id||id(),name:r.name||r.customerName||'',amount:Number(r.amount)||0,status:r.status||'예약',payment:r.payment||'미결제',photos:Array.isArray(r.photos)?r.photos:[]}));
+  customers=incomingCustomers;expenses=incomingExpenses;staff=incomingStaff;quotes=incomingQuotes;
+  settings=d.settings&&typeof d.settings==='object'?d.settings:{};
+  deletedRecords=Array.isArray(d.deletedRecords)?d.deletedRecords:[];
+  deletedExpenses=Array.isArray(d.deletedExpenses)?d.deletedExpenses:[];
+  deletedStaff=Array.isArray(d.deletedStaff)?d.deletedStaff:[];
+  deletedQuotes=Array.isArray(d.deletedQuotes)?d.deletedQuotes:[];
+  const ok=await persist();
+  if(!ok){
+   records=old.records;customers=old.customers;expenses=old.expenses;staff=old.staff;quotes=old.quotes;settings=old.settings;
+   deletedRecords=old.deletedRecords;deletedExpenses=old.deletedExpenses;deletedStaff=old.deletedStaff;deletedQuotes=old.deletedQuotes;
+   throw Error('브라우저 저장소에 기록하지 못했습니다. 기존 데이터는 유지했습니다.');
+  }
+  render();
+  if(cloudUser){const synced=await cloudSyncNow(false);toast(synced?'복원 및 클라우드 동기화 완료':'기기 복원 완료 · 클라우드 동기화는 다시 시도해 주세요.')}
+  else toast(`복원 완료: 고객 ${customers.length}명, 예약 ${records.length}건, 지출 ${expenses.length}건, 직원 ${staff.length}명`);
+ }catch(err){console.error(err);toast('복원 실패: '+(err.message||'파일을 확인해 주세요.'));alert('백업 복원에 실패했습니다.\n'+(err.message||'파일 형식을 확인해 주세요.'))}
+ finally{input.value=''}
+});
+async function readMigrationFile(file){
+ let text='';
+ if(typeof file.text==='function') text=await file.text();
+ else text=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('파일을 읽지 못했습니다.'));reader.readAsText(file,'UTF-8')});
+ text=text.replace(/^\uFEFF/,'').trim();
+ if(!text)throw new Error('선택한 파일이 비어 있습니다.');
+ let data;try{data=JSON.parse(text)}catch(err){throw new Error('JSON 파일이 아닙니다. 클린노바 이전 준비 파일(.json)을 선택해 주세요. 원본 오류: '+err.message)}
+ if(Array.isArray(data))throw new Error('예약 배열만 있는 파일입니다. 고객 33명과 예약 39건이 함께 들어 있는 클린노바 이전 준비 JSON을 선택해 주세요.');
+ if(!data||typeof data!=='object')throw new Error('JSON 최상위 형식을 확인할 수 없습니다.');
+ const importedCustomers=Array.isArray(data.customers)?data.customers:null;
+ const importedRecords=Array.isArray(data.records)?data.records:(Array.isArray(data.bookings)?data.bookings:null);
+ const recognized=data.format==='ssambbakhayu-migration-staging-v1'||(importedCustomers&&importedRecords&&(data.source||data.migrationRules||data.originalBackup));
+ if(!recognized||!importedCustomers||!importedRecords){
+  const keys=Object.keys(data).slice(0,12).join(', ')||'(키 없음)';
+  throw new Error('지원되는 클린노바 이전 준비 JSON 구조가 아닙니다. 파일에서 확인된 항목: '+keys+'. 고객 명부와 예약 이력이 함께 포함된 ssambbakhayu_clean_nova_migration_staging.json 파일을 선택해 주세요.');
+ }
+ if(!importedCustomers.length&&!importedRecords.length)throw new Error('가져올 고객과 예약 데이터가 비어 있습니다.');
+ const validCustomers=importedCustomers.filter(c=>c&&typeof c==='object'&&(c.id||c.name));
+ const validRecords=importedRecords.filter(r=>r&&typeof r==='object'&&(r.id||r.legacyId)&&(r.name||r.customerName));
+ if(validCustomers.length!==importedCustomers.length||validRecords.length!==importedRecords.length)throw new Error('일부 데이터의 필수 식별 정보가 없어 안전하게 가져올 수 없습니다. 원본 파일을 다시 확인해 주세요.');
+ const customerIds=validCustomers.map(c=>String(c.id));
+ const bookingIds=validRecords.map(r=>String(r.legacyId||r.id));
+ if(new Set(customerIds).size!==customerIds.length||new Set(bookingIds).size!==bookingIds.length)throw new Error('파일 안에 중복된 고객 ID 또는 예약 ID가 있습니다. 가져오기를 중단했습니다.');
+ return {data,customers:validCustomers,records:validRecords};
+}
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='migrationFile')return;const input=e.target,file=input.files&&input.files[0];if(!file)return;
+ const before={records:records.slice(),customers:customers.slice()};
+ try{
+  const parsed=await readMigrationFile(file),d=parsed.data;
+  const knownCustomerIds=new Set(customers.map(c=>String(c.legacyId||c.id||'')));
+  const knownBookingIds=new Set(records.map(r=>String(r.legacyId||r.id||'')));
+  const addCustomers=parsed.customers.filter(c=>!knownCustomerIds.has(String(c.id))).map(c=>({...c,legacyId:c.id,source:'Clean_nova',importedAt:new Date().toISOString()}));
+  const addRecords=parsed.records.filter(r=>!knownBookingIds.has(String(r.legacyId||r.id))).map(r=>({...r,id:r.id||id(),legacyId:r.legacyId||r.id, name:r.name||r.customerName||'', amount:Number(r.amount??r.price)||0, status:r.status||'예약', payment:r.payment||'미결제', photos:Array.isArray(r.photos)?r.photos:[],source:'Clean_nova',importedAt:new Date().toISOString()}));
+  if(!addCustomers.length&&!addRecords.length){toast('이미 가져온 데이터입니다. 중복 추가하지 않았습니다.');return}
+  const expected=`파일 확인 완료\n고객 ${parsed.customers.length}명 · 예약 ${parsed.records.length}건\n\n새로 추가할 데이터\n고객 ${addCustomers.length}명 · 예약 ${addRecords.length}건\n\n현재 쌈빡해유 자료는 삭제하거나 덮어쓰지 않습니다. 계속할까요?`;
+  if(!confirm(expected))return;
+  customers=[...customers,...addCustomers];records=[...records,...addRecords];
+  const ok=await persist();if(!ok){customers=before.customers;records=before.records;throw Error('저장에 실패해 변경 내용을 취소했습니다. 기존 자료는 유지했습니다.');}
+  render();toast(`가져오기 완료: 고객 ${addCustomers.length}명, 예약 ${addRecords.length}건 추가`);
+ }catch(err){console.error(err);alert('가져오기에 실패했습니다.\n'+(err.message||'파일 내용을 확인해 주세요.'));}
+ finally{input.value=''}
+});
+function csv(rows,filename){const text='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),blob=new Blob([text],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();URL.revokeObjectURL(a.href)}
+function exportCSV(){csv([['고객명','연락처','예약일','시간','주소','작업종류','수량','총금액','진행상태','결제상태','담당자','다음방문일','메모'],...records.map(r=>[r.name,r.phone,r.date,r.time,r.address,r.service,Math.max(1,Number(r.qty??r.quantity)||1),r.amount,r.status,r.payment,r.staff,r.nextVisit,r.memo])],'ssambbakhayu-bookings-'+today()+'.csv')}
+function exportExpensesCSV(){csv([['날짜','항목','금액','결제수단','내용'],...expenses.map(e=>[e.date,e.category,e.amount,e.method,e.memo])],'ssambbakhayu-expenses-'+today()+'.csv')}
+function bindPage(){
+ const cal=$('main').querySelector('.calgrid');
+ if(cal)cal.addEventListener('click',e=>{const day=e.target.closest('[data-cal-day]');if(!day)return;selectedDay=day.dataset.calDay;render()});
+ const bs=$('bookingSearch');if(bs)bs.addEventListener('input',e=>{window.bookingQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$('bookingSearch');n.focus();n.setSelectionRange(pos,pos)});document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;render()}));const cs=$('customerSearch');if(cs)cs.addEventListener('input',e=>{window.customerQuery=e.target.value;const pos=e.target.selectionStart;render();const n=$('customerSearch');n.focus();n.setSelectionRange(pos,pos)});const ds=$('docSearch');if(ds)ds.addEventListener('input',e=>$('docList').innerHTML=documentRows(e.target.value))}
+$('sidebar').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});
+function customerView(){const raw=location.hash.match(/#customer=([^&]+)/)?.[1];if(!raw)return false;try{const str=atob(raw.replace(/-/g,'+').replace(/_/g,'/')),bytes=Uint8Array.from(str,c=>c.charCodeAt(0)),p=JSON.parse(new TextDecoder().decode(bytes));document.body.innerHTML=`<style>body{background:#f3f6f0;color:#192820;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;margin:0}header{background:#173f35;color:#fff;padding:20px 16px}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;color:#d5e4dc;font-size:12px}.customer{max-width:760px;margin:22px auto;padding:0 15px 35px}.customer h2{margin:0 0 6px;font-size:22px}.customer .sub{color:#718078;font-size:13px;margin:0 0 18px}.album{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.album img{width:100%;height:auto;max-height:520px;object-fit:contain;background:#fff;border:1px solid #e2e9df;border-radius:13px;padding:4px}.foot{text-align:center;color:#718078;font-size:11px;margin:22px 0}</style><header><h1>쌈빡해유</h1><p>고객 전용 작업 사진 모음</p></header><main class="customer"><h2>${esc(p.n||'고객님')} 작업 내역</h2><p class="sub">${esc(p.d||'')} · ${esc(p.s||'')} · 사진 ${(p.p||[]).length}장</p><div class="album">${(p.p||[]).map(url=>`<img src="${esc(url)}" alt="작업 사진" loading="lazy">`).join('')}</div><p class="foot">쌈빡해유를 이용해 주셔서 감사합니다.</p></main>`;return true}catch{return false}}
+async function init(){$('headerDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});if(!customerView()){await load();await restoreCloudSession();render();if(cloudUser)await cloudPullNow()}}
+window.cloudSignIn=cloudSignIn;window.cloudSignUp=cloudSignUp;window.cloudSignOut=cloudSignOut;window.cloudSyncNow=cloudSyncNow;window.setDashboardMonth=setDashboardMonth;window.setServiceRevenueMode=setServiceRevenueMode;window.setServiceRevenuePeriod=setServiceRevenuePeriod;window.go=go;window.deleteCustomer=deleteCustomer;window.openBooking=openBooking;window.editBooking=editBooking;window.nextStatus=nextStatus;window.togglePay=togglePay;window.deleteBooking=deleteBooking;window.shiftMonth=shiftMonth;window.goCalendarToday=goCalendarToday;window.openExpense=openExpense;window.deleteExpense=deleteExpense;window.openStaff=openStaff;window.deleteStaff=deleteStaff;window.openDoc=openDoc;window.newQuote=newQuote;window.showQuote=showQuote;window.sendQuote=sendQuote;window.deleteQuote=deleteQuote;window.printDocument=printDocument;window.shareCustomer=shareCustomer;window.sendCompletionReport=sendCompletionReport;window.saveSettings=saveSettings;window.useCurrentAppAddress=useCurrentAppAddress;window.backup=backup;window.exportCSV=exportCSV;window.exportExpensesCSV=exportExpensesCSV;window.showCustomerHistory=showCustomerHistory;window.removePending=removePending;window.closeDialog=closeDialog;
+init();
 })();
-</script></body></html>
+</script>
+</body></html>
