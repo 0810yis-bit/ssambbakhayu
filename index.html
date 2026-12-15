@@ -510,7 +510,7 @@ function sendCompletionReport(id){
 }
 function printDocument(){const w=window.open('','_blank');if(!w){toast('팝업을 허용한 뒤 다시 시도해 주세요.');return}w.document.write('<html><head><meta charset="utf-8"><title>쌈빡해유 문서</title><style>body{font-family:Arial,sans-serif;padding:35px;max-width:750px;margin:auto}th{text-align:left;background:#f4f6f0}</style></head><body>'+docHtml+'</body></html>');w.document.close();w.focus();w.print()}
 async function uploadPhoto(data,cloud,preset){
- const blob=await(await fetch(data)).blob(),fd=new FormData();fd.append('file',blob,'photo.jpg');fd.append('upload_preset',preset);
+ const blob=data instanceof Blob?data:await(await fetch(data)).blob(),fd=new FormData();fd.append('file',blob,'photo.jpg');fd.append('upload_preset',preset);
  const res=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`,{method:'POST',body:fd});
  let j={};try{j=await res.json()}catch{}
  if(!res.ok||!j.secure_url)throw new Error(j.error?.message||`Cloudinary 업로드 오류 (${res.status})`);
@@ -523,34 +523,32 @@ async function shareCustomer(id){
  const cloud=(settings.cloud||'bxcchqpg').trim(),preset=(settings.preset||'ssambbakhayu_upload').trim();
  let base=(settings.publicBase||'').trim();
  if(!base&&/^https?:$/.test(location.protocol))base=location.href.split('#')[0];
- if(!base||!/^https?:\/\//i.test(base)){
-  toast('사진 공유 링크를 만들려면 앱 공개 주소가 필요합니다. 설정에서 공개 주소를 입력해 주세요.');go('settings');return;
- }
+ if(!base||!/^https?:\/\//i.test(base)){toast('사진 공유 링크를 만들려면 앱 공개 주소가 필요합니다. 설정에서 공개 주소를 입력해 주세요.');go('settings');return;}
  if(!cloud||!preset){toast('Cloudinary 이름과 업로드 프리셋을 확인해 주세요.');go('settings');return}
+ if(!supabaseClient||!cloudUser){toast('짧은 사진 공유 링크를 만들려면 먼저 동기화 계정에 로그인해 주세요.');return}
  try{
-  toast('작업 사진을 공유용으로 준비하고 있습니다.');const urls=[];
-  const saved=Array.isArray(r.customerPhotoUrls)?r.customerPhotoUrls:[];
-  for(let i=0;i<r.photos.length;i++){
-   const photo=r.photos[i],data=typeof photo==='string'?photo:photo?.data;
-   if(data&&data.startsWith('data:image/')){urls.push(await uploadPhoto(data,cloud,preset));continue}
-   if(photo?.storagePath){
-    if(!supabaseClient||!cloudUser)throw Error('클라우드 사진을 공유하려면 먼저 동기화 계정에 로그인해 주세요.');
-    const signed=await signedPhotoUrl(photo.storagePath),response=await fetch(signed);
-    if(!response.ok)throw Error(`사진 ${i+1}번을 불러오지 못했습니다.`);
-    const blob=await response.blob(),reader=new FileReader(),dataUrl=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)});
-    urls.push(await uploadPhoto(dataUrl,cloud,preset));continue;
-   }
-   if(saved[i]&&/^https:\/\//i.test(saved[i])){urls.push(saved[i]);continue}
-   throw Error(`사진 ${i+1}번 데이터를 읽을 수 없습니다. 사진을 다시 첨부해 주세요.`);
-  }
-  if(!supabaseClient||!cloudUser)throw Error('짧은 사진 공유 링크를 만들려면 먼저 동기화 계정에 로그인해 주세요.');
-  const payload={n:r.name,d:r.date,s:r.service,p:urls.map((url,i)=>({url,stage:(typeof r.photos[i]==='object'&&['before','after'].includes(r.photos[i].stage))?r.photos[i].stage:'general'}))};
+  const photos=r.photos.map(p=>typeof p==='string'?{data:p,stage:'general'}:{...p});
+  toast(`사진 ${photos.length}장 공유 준비 중…`);
+  const urls=new Array(photos.length);let next=0,done=0;
+  const worker=async()=>{while(true){const i=next++;if(i>=photos.length)return;const photo=photos[i];
+   // 같은 사진으로 이미 공유 링크를 만든 경우 재업로드하지 않습니다.
+   if(photo.shareUrl&&/^https:\/\//i.test(photo.shareUrl)){urls[i]=photo.shareUrl;done++;continue;}
+   if(photo.data&&photo.data.startsWith('data:image/')){urls[i]=await uploadPhoto(photo.data,cloud,preset);}
+   else if(photo.storagePath){const signed=await signedPhotoUrl(photo.storagePath);const response=await fetch(signed);if(!response.ok)throw Error(`사진 ${i+1}번을 불러오지 못했습니다.`);urls[i]=await uploadPhoto(await response.blob(),cloud,preset);}
+   else if(photo.url&&/^https:\/\//i.test(photo.url)){urls[i]=photo.url;}
+   else throw Error(`사진 ${i+1}번 데이터를 읽을 수 없습니다. 사진을 다시 첨부해 주세요.`);
+   photo.shareUrl=urls[i];done++;
+  }};
+  // 과도한 동시 업로드를 피하면서 순차 업로드보다 빠르게 처리합니다.
+  await Promise.all(Array.from({length:Math.min(3,photos.length)},()=>worker()));
+  r.photos=photos;r.customerPhotoUrls=urls;
+  const payload={n:r.name,d:r.date,s:r.service,p:urls.map((url,i)=>({url,stage:['before','after'].includes(photos[i].stage)?photos[i].stage:'general'}))};
   const {data:shareToken,error:shareError}=await supabaseClient.rpc('create_customer_photo_share',{p_payload:payload});
   if(shareError)throw Error('짧은 링크 저장 실패: '+shareError.message+' · Supabase에 사진 공유 SQL 설정이 필요합니다.');
   if(typeof shareToken!=='string'||!shareToken)throw Error('짧은 공유 코드를 발급받지 못했습니다.');
   const cleanBase=base.split('#')[0].replace(/\/$/,'');
   const link=cleanBase+'/#photo='+encodeURIComponent(shareToken);
-  r.customerPhotoUrls=urls;r.customerLink=link;
+  r.customerLink=link;
   if(!await persist())throw Error('사진 링크 저장에 실패했습니다.');
   const phone=(r.phone||'').replace(/[^0-9+]/g,'');
   const msg=`[쌈빡해유 작업 사진 안내]\n${r.name} 고객님, 작업 사진을 아래 링크에서 확인하실 수 있습니다.\n${link}\n이용해 주셔서 감사합니다.\n쌈빡해유 드림`;
@@ -559,6 +557,7 @@ async function shareCustomer(id){
   else{window.prompt('고객 연락처가 없어 링크를 복사해 주세요.',link);toast('사진 링크를 만들었습니다.')}
  }catch(err){console.error(err);toast('사진 공유 실패: '+(err.message||'공개 주소와 업로드 설정을 확인해 주세요.'))}
 }
+
 function useCurrentAppAddress(){
  if(!/^https?:$/.test(location.protocol)){toast('먼저 GitHub Pages 등 공개된 HTTPS 주소로 앱을 열어 주세요.');return}
  const field=$('publicBase');if(field)field.value=location.href.split('#')[0];toast('현재 공개 주소를 입력했습니다. 설정 저장을 눌러 주세요.');
@@ -689,7 +688,7 @@ async function customerView(){
   document.body.innerHTML=`<main style="font-family:sans-serif;max-width:600px;margin:15vh auto;padding:24px;text-align:center"><h2>사진을 불러오지 못했습니다</h2><p>${esc(err.message||'링크를 확인해 주세요.')}</p><p>보내주신 분께 새 사진 링크를 요청해 주세요.</p></main>`;return true;
  }
 }
-async function init(){$('headerDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});if(!(await customerView())){await load();await restoreCloudSession();render();if(cloudUser)await cloudPullNow()}}
+async function init(){$('headerDate').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});if(!(await customerView())){await load();render();restoreCloudSession().then(async()=>{if(cloudUser){startCloudPolling();await cloudPullNow()}}).catch(e=>console.warn('Cloud startup sync failed',e))}}
 window.cloudSignIn=cloudSignIn;window.cloudSignUp=cloudSignUp;window.cloudSignOut=cloudSignOut;window.cloudSyncNow=cloudSyncNow;window.setDashboardMonth=setDashboardMonth;window.setServiceRevenueMode=setServiceRevenueMode;window.setServiceRevenuePeriod=setServiceRevenuePeriod;window.go=go;window.deleteCustomer=deleteCustomer;window.openBooking=openBooking;window.editBooking=editBooking;window.nextStatus=nextStatus;window.togglePay=togglePay;window.deleteBooking=deleteBooking;window.shiftMonth=shiftMonth;window.goCalendarToday=goCalendarToday;window.openExpense=openExpense;window.deleteExpense=deleteExpense;window.openStaff=openStaff;window.deleteStaff=deleteStaff;window.openDoc=openDoc;window.newQuote=newQuote;window.showQuote=showQuote;window.sendQuote=sendQuote;window.deleteQuote=deleteQuote;window.printDocument=printDocument;window.shareCustomer=shareCustomer;window.sendCompletionReport=sendCompletionReport;window.saveSettings=saveSettings;window.useCurrentAppAddress=useCurrentAppAddress;window.backup=backup;window.exportCSV=exportCSV;window.exportExpensesCSV=exportExpensesCSV;window.showCustomerHistory=showCustomerHistory;window.removePending=removePending;window.setPendingPhotoStage=setPendingPhotoStage;window.closeDialog=closeDialog;
 init();
 })();
